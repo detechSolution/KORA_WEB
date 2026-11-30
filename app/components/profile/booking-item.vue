@@ -154,15 +154,18 @@ const metadataLine = computed(() => {
   if (props.booking.time)
     parts.push(formatTime(props.booking.time));
 
-  if (props.booking.bookingCode && !(isWithinCancellationCutoff.value && msUntilStart.value > 0))
+  if (props.booking.bookingCode)
     parts.push(props.booking.bookingCode);
 
   if (isCancelledTab.value && props.booking.remainingQuantity > 0) {
     const remaining = props.booking.remainingQuantity;
     parts.push(`${remaining} ${remaining === 1 ? "ticket" : "tickets"} still booked`);
   }
-  else if (isWithinCancellationCutoff.value && msUntilStart.value > 0 && cutoffHours.value) {
-    parts.push(`starts in less than ${cutoffHours.value} hours`);
+  else if (isWithinCancellationCutoff.value) {
+    if (msUntilStart.value <= 0)
+      parts.push("cancellation closed");
+    else if (cutoffHours.value)
+      parts.push(`starts in less than ${cutoffHours.value} hours`);
   }
 
   return parts.join(" · ");
@@ -171,14 +174,6 @@ const metadataLine = computed(() => {
 const cancelButtonLabel = computed(() =>
   props.booking.remainingQuantity > 1 ? "CANCEL TICKETS" : "CANCEL",
 );
-
-const cancellationNoticeText = computed(() => {
-  if (!isWithinCancellationCutoff.value)
-    return "";
-  if (msUntilStart.value <= 0)
-    return "Online cancellation is closed once the session has started. Please contact reception.";
-  return "Online cancellation closes 5 hours before the start (24 hours for spa). Please contact reception.";
-});
 
 function handleViewDetail(booking: Booking) {
   const type = String(booking.itemType).toLowerCase();
@@ -265,14 +260,6 @@ async function handleCancelRequest(payload: RequestCancellationPayload) {
       >
         {{ metadataLine }}
       </div>
-
-      <!-- Cutoff Window Notice -->
-      <p
-        v-if="cancellationNoticeText"
-        class="mt-1.5 text-xs text-stone-500 dark:text-stone-400 font-light"
-      >
-        {{ cancellationNoticeText }}
-      </p>
     </div>
 
     <!-- Right side: Price & Actions -->

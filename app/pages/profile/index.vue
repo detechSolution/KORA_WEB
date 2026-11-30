@@ -1130,6 +1130,16 @@ onMounted(async () => {
               <ProfileBookingSkeleton />
             </div>
             <div v-else>
+              <div
+                v-if="['TODAY', 'UPCOMING'].includes(activeTab) && filteredBookings.length > 0"
+                class="flex items-start sm:items-center gap-2.5 px-4 py-3 mb-2 rounded-sm bg-[#C9A55A1A] border border-border text-xs text-stone-600 dark:text-stone-300 font-light"
+              >
+                <UIcon name="i-lucide-info" class="w-4 h-4 text-[#B59A6D] shrink-0 mt-0.5 sm:mt-0" />
+                <span>
+                  Online cancellation closes 5 hours before the start (24 hours for spa). Please contact reception.
+                </span>
+              </div>
+
               <div v-if="filteredBookings.length > 0" class="flex flex-col">
                 <ProfileBookingItem
                   v-for="booking in filteredBookings"
