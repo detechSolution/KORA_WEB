@@ -666,7 +666,7 @@ onMounted(async () => {
             class="flex items-center gap-2 text-[10px] font-normal tracking-widest uppercase text-stone-400"
           >
             <UIcon name="i-lucide-clock" class="w-3.5 h-3.5 text-[#B59A6D]" />
-            UPCOMING
+            UPCOMING BOOKINGS
           </div>
           <div class="font-serif text-3xl text-foreground">
             {{ user.stats.upcoming }}
@@ -683,7 +683,7 @@ onMounted(async () => {
               name="i-lucide-x-square"
               class="w-3.5 h-3.5 text-[#B59A6D]"
             />
-            CANCELED
+            CANCELED BOOKINGS
           </div>
           <div class="font-serif text-3xl text-foreground">
             {{ user.stats.canceled }}
