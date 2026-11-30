@@ -4,7 +4,6 @@ import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "~/stores/auth";
 import { useCartStore } from "~/stores/cart";
 import { useCheckoutStore } from "~/stores/checkout";
-// import { formatPrice } from "~/utils/format";
 
 const route = useRoute();
 const router = useRouter();
@@ -12,11 +11,12 @@ const authStore = useAuthStore();
 const cartStore = useCartStore();
 const checkoutStore = useCheckoutStore();
 
-const checkoutCode = computed(() => {
-  return String(route.query.checkout_code || "");
-});
+const checkoutCode = computed(() =>
+  String(route.query.checkout_code || "").trim(),
+);
 
-const sessionId = computed(() => String(route.query.session_id || ""));
+const isPaid = computed(() => checkoutStore.paymentStatus === "paid");
+
 const holdExpiresAt = computed(() => {
   const value = checkoutStore.paymentDetails?.holdExpiresAt;
   if (typeof value !== "string")
@@ -24,9 +24,18 @@ const holdExpiresAt = computed(() => {
   const timestamp = new Date(value);
   return Number.isNaN(timestamp.getTime()) ? null : timestamp;
 });
-const holdExpired = computed(() => Boolean(
-  holdExpiresAt.value && Date.now() >= holdExpiresAt.value.getTime(),
-));
+
+const holdExpired = computed(() => {
+  if (isPaid.value)
+    return false;
+
+  const status = String(checkoutStore.paymentDetails?.status || "").toLowerCase();
+  if (["expired", "cancelled", "canceled"].includes(status))
+    return true;
+
+  return Boolean(holdExpiresAt.value && Date.now() >= holdExpiresAt.value.getTime());
+});
+
 const formattedHoldExpiry = computed(() => {
   if (!holdExpiresAt.value)
     return "";
@@ -34,6 +43,14 @@ const formattedHoldExpiry = computed(() => {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(holdExpiresAt.value);
+});
+
+const bookingCodeDisplay = computed(() => {
+  const items = checkoutStore.paymentDetails?.items ?? [];
+  const codes = items
+    .map(item => item.code?.trim())
+    .filter((code): code is string => Boolean(code));
+  return [...new Set(codes)].join(", ");
 });
 
 onMounted(async () => {
@@ -49,8 +66,12 @@ onMounted(async () => {
   }
 
   try {
-    if (checkoutStore.verifiedCheckoutCode !== checkoutCode.value)
+    if (
+      checkoutStore.verifiedCheckoutCode !== checkoutCode.value
+      || !checkoutStore.paymentDetails?.items?.length
+    ) {
       await checkoutStore.verifyPayment(checkoutCode.value);
+    }
 
     if (checkoutStore.paymentStatus !== "paid") {
       sessionStorage.removeItem("pendingMembershipFreezeRelease");
@@ -70,14 +91,16 @@ onMounted(async () => {
         cartStore.clearCart();
       }
 
-      try {
-        await authStore.checkAuth(true);
-        if (shouldReleaseFreeze) {
-          authStore.releaseMembershipFreeze();
+      if (authStore.isAuthenticated || shouldReleaseFreeze) {
+        try {
+          await authStore.checkAuth(true);
+          if (shouldReleaseFreeze) {
+            authStore.releaseMembershipFreeze();
+          }
         }
-      }
-      catch (refreshError) {
-        console.error("Failed to refresh user after payment:", refreshError);
+        catch (refreshError) {
+          console.error("Failed to refresh user after payment:", refreshError);
+        }
       }
     }
   }
@@ -110,36 +133,7 @@ onMounted(async () => {
     </div>
 
     <div
-      v-else-if="holdExpired"
-      class="max-w-2xl w-full bg-card border border-border p-10 md:p-16 flex flex-col items-center text-center gap-8 rounded-sm shadow-sm"
-    >
-      <div class="w-24 h-24 bg-card rounded-full flex items-center justify-center border border-destructive/50">
-        <UIcon name="i-lucide-clock-3" class="w-10 h-10 text-destructive" />
-      </div>
-      <div class="flex flex-col gap-4">
-        <h1 class="text-3xl md:text-4xl font-serif text-foreground font-medium uppercase tracking-wide">
-          Session Expired
-        </h1>
-        <p class="text-sm md:text-base text-muted-foreground leading-relaxed max-w-lg mx-auto">
-          This checkout session expired on {{ formattedHoldExpiry }}.
-        </p>
-      </div>
-      <div class="flex flex-col sm:flex-row gap-4 w-full mt-2">
-        <base-button
-          to="/checkout"
-          variant="outline"
-          class="w-full text-[11px]"
-        >
-          RETURN TO CHECKOUT
-        </base-button>
-        <base-button to="/session" class="w-full text-[11px]">
-          BOOK SERVICES
-        </base-button>
-      </div>
-    </div>
-
-    <div
-      v-else-if="checkoutStore.paymentStatus === 'paid'"
+      v-else-if="isPaid"
       class="max-w-2xl w-full bg-card border border-border p-10 md:p-16 flex flex-col items-center text-center gap-8 relative overflow-hidden rounded-sm shadow-sm"
     >
       <!-- Decorative background glow -->
@@ -169,7 +163,7 @@ onMounted(async () => {
           v-if="checkoutStore.totalAmount > 0"
           class="text-sm md:text-base text-muted-foreground leading-relaxed max-w-lg mx-auto"
         >
-          Your payment has been successfully processed and your order is now
+          Your payment has been successfully processed and your booking is now
           confirmed.
         </p>
         <p
@@ -195,9 +189,13 @@ onMounted(async () => {
       </div>
 
       <div
-        v-if="checkoutCode || sessionId"
-        class="w-full flex justify-center items-center gap-6 py-5 border-y border-border/40 mt-4 mb-2 z-10 text-[10px] md:text-xs text-muted-foreground uppercase tracking-widest font-semibold"
+        v-if="bookingCodeDisplay || checkoutCode"
+        class="w-full flex flex-wrap justify-center items-center gap-8 py-5 border-y border-border/40 mt-4 mb-2 z-10 text-[10px] md:text-xs text-muted-foreground uppercase tracking-widest font-semibold"
       >
+        <div v-if="bookingCodeDisplay" class="flex flex-col items-center gap-1.5">
+          <span class="text-foreground/40">BOOKING CODE</span>
+          <span class="text-[#B59A6D] font-bold">{{ bookingCodeDisplay }}</span>
+        </div>
         <div v-if="checkoutCode" class="flex flex-col items-center gap-1.5">
           <span class="text-foreground/40">REFERENCE NUMBER</span>
           <span class="text-[#B59A6D] font-bold">{{ checkoutCode }}</span>
@@ -214,6 +212,40 @@ onMounted(async () => {
         </base-button>
         <base-button to="/session" class="w-full text-[11px]">
           BOOK MORE SERVICES
+        </base-button>
+      </div>
+    </div>
+
+    <div
+      v-else-if="holdExpired"
+      class="max-w-2xl w-full bg-card border border-border p-10 md:p-16 flex flex-col items-center text-center gap-8 rounded-sm shadow-sm"
+    >
+      <div class="w-24 h-24 bg-card rounded-full flex items-center justify-center border border-destructive/50">
+        <UIcon name="i-lucide-clock-3" class="w-10 h-10 text-destructive" />
+      </div>
+      <div class="flex flex-col gap-4">
+        <h1 class="text-3xl md:text-4xl font-serif text-foreground font-medium uppercase tracking-wide">
+          Session Expired
+        </h1>
+        <p class="text-sm md:text-base text-muted-foreground leading-relaxed max-w-lg mx-auto">
+          <template v-if="formattedHoldExpiry">
+            This checkout session expired on {{ formattedHoldExpiry }}.
+          </template>
+          <template v-else>
+            This checkout session has expired or was cancelled.
+          </template>
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-4 w-full mt-2">
+        <base-button
+          to="/checkout"
+          variant="outline"
+          class="w-full text-[11px]"
+        >
+          RETURN TO CHECKOUT
+        </base-button>
+        <base-button to="/session" class="w-full text-[11px]">
+          BOOK SERVICES
         </base-button>
       </div>
     </div>
