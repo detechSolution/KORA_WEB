@@ -138,7 +138,11 @@ const ticketBadgeText = computed(() =>
 
 const metadataLine = computed(() => {
   if (props.booking.type === "Pass") {
-    return [props.booking.description, props.booking.bookingCode]
+    return [
+      props.booking.date,
+      props.booking.bookingCode,
+      props.booking.description,
+    ]
       .filter(Boolean)
       .join(" · ");
   }

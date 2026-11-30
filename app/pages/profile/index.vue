@@ -487,7 +487,7 @@ const filteredBookings = computed<Booking[]>(() => {
         quantityCancelled,
         isCancelledTab,
       );
-      const scheduledSource = item.bookingDate || item.scheduledAt || b.bookedFor;
+      const scheduledSource = item.bookingDate || item.scheduledAt || b.bookedFor || b.bookedAt;
 
       return {
         id: item.id,
