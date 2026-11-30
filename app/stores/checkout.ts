@@ -60,7 +60,7 @@ export const useCheckoutStore = defineStore("checkout", () => {
         `${API_ENDPOINTS.PAYMENT.VERIFY}?checkout_code=${encodeURIComponent(checkoutCode)}`,
       );
       paymentDetails.value = response ?? null;
-      if (response && response.verified) {
+      if (response && (response.verified || response.status === "paid")) {
         paymentStatus.value = "paid";
         verifiedCheckoutCode.value = checkoutCode;
         totalAmount.value = Number(response.summary?.total ?? 0);
