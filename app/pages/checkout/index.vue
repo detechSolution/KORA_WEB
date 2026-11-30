@@ -8,6 +8,7 @@ import { useAuthStore } from "~/stores/auth";
 import { useCartStore } from "~/stores/cart";
 import { useCheckoutStore } from "~/stores/checkout";
 import { usePaymentStore } from "~/stores/payment";
+import { getCartItemBadge } from "~/utils/cart";
 import { getApiErrorMessage } from "~/utils/error";
 
 definePageMeta({
@@ -388,21 +389,12 @@ onUnmounted(() => {
                           </span> -->
                         </h4>
                         <span
-                          v-if="item.itemType === 'session'"
-                          class="text-[10px] px-1.5 py-0.5 bg-purple-900 dark:bg-purple-900/40 text-purple-300 font-medium tracking-wide"
-                        >Session</span>
-                        <span
-                          v-if="item.itemType === 'spa'"
-                          class="text-[10px] px-1.5 py-0.5 bg-emerald-900 dark:bg-emerald-900/40 text-emerald-400 font-medium tracking-wide"
-                        >Spa</span>
-                        <span
-                          v-if="item.itemType === 'pass'"
-                          class="text-[10px] px-1.5 py-0.5 bg-blue-900 dark:bg-blue-900/40 text-blue-400 font-medium tracking-wide"
-                        >Pass</span>
-                        <span
-                          v-if="item.itemType === 'membership'"
-                          class="text-[10px] px-1.5 py-0.5 bg-[#B59A6D] dark:bg-[#5D4A17] text-white font-medium tracking-wide"
-                        >Membership</span>
+                          v-if="getCartItemBadge(item)"
+                          class="text-[10px] px-1.5 py-0.5 font-medium tracking-wide capitalize"
+                          :class="getCartItemBadge(item)?.className"
+                        >
+                          {{ getCartItemBadge(item)?.label }}
+                        </span>
                         <span
                           v-if="item.isGift"
                           class="inline-flex items-center gap-1 text-[10px] font-medium tracking-wide text-primary-700"

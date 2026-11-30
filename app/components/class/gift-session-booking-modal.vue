@@ -143,7 +143,7 @@ function nextStep() {
 
 function addToCart() {
   cartStore.addToCart(bookingItem.value);
-  success({ message: "Gift class added to cart successfully!" });
+  success({ message: `Gift ${props.session.type || "session"} added to cart successfully!` });
   close();
 }
 
@@ -185,7 +185,7 @@ function proceedToCheckout() {
                 Who Is This Gift For?
               </h2>
               <p class="text-xs text-[#A08860]">
-                Enter the details of the person receiving this gifted session.
+                Enter the details of the person receiving this gifted {{ session.type || "session" }}.
               </p>
             </div>
 

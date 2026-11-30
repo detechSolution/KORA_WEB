@@ -167,7 +167,7 @@ function close() {
             Review Your Booking
           </h2>
           <p class="text-xs text-[#A08860]">
-            Please check your session booking details before confirming
+            Please check your {{ session.type || "session" }} booking details before confirming
           </p>
         </div>
 

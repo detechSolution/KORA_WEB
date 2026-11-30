@@ -89,6 +89,7 @@ const membershipItem = computed(() => ({
   price: price.value,
   finalPrice: price.value,
   itemType: "membership",
+  type: "membership",
   memberBenefit: props.option.memberBenefit,
   isGift: true,
   recipient: { ...state.recipient },
