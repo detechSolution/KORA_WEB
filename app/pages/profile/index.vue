@@ -172,12 +172,12 @@ const profileSchema = z
       }, "Please enter a valid phone number (e.g. +1 555 123 4567 or 98XXXXXXXX)"),
     email: z.string().email("Invalid email address"),
     height: z.preprocess(
-      value => (value === "" ? undefined : value),
+      value => (value === "" || value === null ? undefined : value),
       z.coerce.number().int().positive().optional(),
     ),
 
     weight: z.preprocess(
-      value => (value === "" ? undefined : value),
+      value => (value === "" || value === null ? undefined : value),
       z.coerce.number().int().positive().optional(),
     ),
     injuryHistory: z.string().optional(),
@@ -231,6 +231,13 @@ function handleProfileTabClick(tab: "info" | "bookings" | "pass" | "password") {
     profileForm.email = cachedUser.email || "";
   }
 }
+function normalizeOptionalNumber(value: unknown): number | null {
+  if (value === "" || value === null || value === undefined)
+    return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 async function handleUpdateProfile() {
   try {
     await profileFormRef.value?.validate();
@@ -241,16 +248,15 @@ async function handleUpdateProfile() {
 
   try {
     loadingProfile.value = true;
-    const payload = Object.fromEntries(
-      Object.entries({
-        fullName: profileForm.fullName,
-        phoneNumber: profileForm.phone?.trim(),
-        height: profileForm.height,
-        weight: profileForm.weight,
-        injuryHistory: profileForm.injuryHistory,
-        preferences: profileForm.preferences,
-      }).filter(([, value]) => value !== "" && value !== null && value !== undefined),
-    );
+    const trimmedPhone = profileForm.phone?.trim();
+    const payload = {
+      ...(profileForm.fullName ? { fullName: profileForm.fullName } : {}),
+      ...(trimmedPhone ? { phoneNumber: trimmedPhone } : {}),
+      height: normalizeOptionalNumber(profileForm.height),
+      weight: normalizeOptionalNumber(profileForm.weight),
+      injuryHistory: profileForm.injuryHistory ?? "",
+      preferences: profileForm.preferences ?? "",
+    };
     await authStore.updateProfile(payload);
     await authStore.checkAuth(true);
     success({ message: "Profile updated successfully." });
