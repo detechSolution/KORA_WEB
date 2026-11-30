@@ -14,8 +14,8 @@ export const API_ENDPOINTS = {
     RESET_PASSWORD: "/api/v1/password-reset/reset-password",
     VERIFY_EMAIL: "/api/v1/auth/member/email-verification/verify",
     RESEND_VERIFICATION_EMAIL: "/api/v1/auth/member/email-verification/resend",
-    REQUEST_CANCELLATION: (bookingId: number) =>
-      `/api/v1/members/me/bookings/${bookingId}/request-cancellation`,
+    REQUEST_CANCELLATION: (bookingId: number, itemId: number) =>
+      `/api/v1/members/me/bookings/${bookingId}/lines/${itemId}/request-cancellation`,
   },
 
   SESSION: {

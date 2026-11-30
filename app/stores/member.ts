@@ -1,6 +1,7 @@
 import type {
   MemberBookingsResponse,
   MemberDashboardResponse,
+  RequestCancellationPayload,
 } from "~/types/member";
 import { defineStore } from "pinia";
 import { ref } from "vue";
@@ -57,9 +58,13 @@ export const useMemberStore = defineStore("member", () => {
     }
   };
 
-  const requestBookingCancellation = async (bookingId: number): Promise<void> => {
+  const requestBookingCancellation = async (
+    bookingId: number,
+    itemId: number,
+    payload?: RequestCancellationPayload,
+  ): Promise<void> => {
     try {
-      await http.patch(API_ENDPOINTS.AUTH.REQUEST_CANCELLATION(bookingId));
+      await http.patch(API_ENDPOINTS.AUTH.REQUEST_CANCELLATION(bookingId, itemId), payload);
     }
     catch (error: unknown) {
       console.error(error, "Request Booking Cancellation Error");

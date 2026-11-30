@@ -17,6 +17,7 @@ type MemberSummary = {
   upcomingBookings: number;
   pastBookings: number;
   cancelledBookings: number;
+  cancellationRequests?: number;
   activePasses: number;
 };
 
@@ -62,26 +63,55 @@ type MemberBookingVisitor = {
   email: string | null;
 };
 
+export type MemberBookingItem = {
+  id: number;
+  itemType: string;
+  roomType: string | null;
+  referenceId: number;
+  title: string;
+  description: string | null;
+  status: string;
+  quantity: number;
+  quantityCancelled: number;
+  remainingQuantity: number;
+  unitAmount: number;
+  totalAmount: number;
+  currency: string;
+  bookingDate: string;
+  bookingTime: string;
+  scheduledAt: string;
+};
+
 type MemberBooking = {
   id: number;
   bookingCode: string;
   itemName: string;
   itemType: string;
-  serviceOfferingName: string | null;
-  serviceDuration: string | null;
+  roomType?: string | null;
+  serviceOfferingName?: string | null;
+  serviceDuration?: string | null;
   productId: number | null;
   status: string;
   bookedAt: string;
   bookedFor: string;
+  bookingTime?: string;
   originalAmount: number;
   discountAmount: number;
   amount: number;
   currency: string;
-  promoCode: string | null;
+  promoCode?: string | null;
   paymentStatus: string | null;
   visitors: MemberBookingVisitor[];
   bannerUrl: string | null;
   refundStatus: string | null;
+  items?: MemberBookingItem[];
+};
+
+export type RequestCancellationPayload = {
+  requestId: string;
+  quantity: number;
+  reason?: string;
+  notes?: string;
 };
 
 export type MemberBookingsResponse = {

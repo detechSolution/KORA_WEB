@@ -59,6 +59,34 @@ export function formatDate(date: string | Date, format?: string): string {
     .replace("DD", day);
 }
 
+/**
+ * Formats a date string or Date as short day-month-year (e.g. "26 Nov 2026").
+ */
+export function formatShortDate(date: string | Date): string {
+  if (!date)
+    return "";
+
+  let parsedDate: Date;
+  if (typeof date === "string") {
+    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
+    parsedDate = dateOnly
+      ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+      : new Date(date);
+  }
+  else {
+    parsedDate = date;
+  }
+
+  if (Number.isNaN(parsedDate.getTime()))
+    return "";
+
+  return parsedDate.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export function normalizeDateTime(dateString: string): string {
   return dateString.replace("Z", "").split(".")[0] ?? "";
 }

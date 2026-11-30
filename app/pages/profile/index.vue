@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Booking } from "~/data/profile";
+import type { MemberBookingItem } from "~/types/member";
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import z from "zod";
@@ -8,7 +9,7 @@ import { usePagination } from "~/composables/use-pagination";
 import { useAuthStore } from "~/stores/auth";
 import { useMemberStore } from "~/stores/member";
 import { getApiErrorMessage, isApiError } from "~/utils/error";
-import { formatDate } from "~/utils/format";
+import { formatDate, formatPrice, formatShortDate } from "~/utils/format";
 import { IMAGES } from "~/utils/images";
 
 definePageMeta({
@@ -333,6 +334,41 @@ const isFreezeActive = computed(() => {
     && today.getTime() <= endDay;
 });
 
+function mapBookingType(itemType: string): Booking["type"] {
+  const normalized = itemType.toLowerCase();
+  if (normalized === "spa")
+    return "Spa";
+  if (normalized === "pass" || normalized === "passes")
+    return "Pass";
+  return "Session";
+}
+
+function extractTimeFromIso(value?: string): string {
+  if (!value)
+    return "";
+  const match = /T(\d{2}:\d{2})/.exec(value);
+  return match?.[1] ?? "";
+}
+
+function resolveBookingDisplayAmount(
+  totalAmount: number,
+  quantity: number,
+  activeCount: number,
+  cancelledCount: number,
+  isCancelledTab: boolean,
+): number {
+  if (quantity <= 0)
+    return totalAmount;
+  if (isCancelledTab) {
+    if (cancelledCount > 0 && cancelledCount < quantity)
+      return Math.round((totalAmount * cancelledCount) / quantity);
+    return totalAmount;
+  }
+  if (activeCount < quantity)
+    return Math.round((totalAmount * activeCount) / quantity);
+  return totalAmount;
+}
+
 async function fetchBookings() {
   try {
     loading.value = true;
@@ -411,65 +447,81 @@ const user = computed(() => {
 
 const filteredBookings = computed<Booking[]>(() => {
   const data = memberStore.bookingsData?.data || [];
+  const isCancelledTab = activeTab.value === "CANCELED";
+
   return data.flatMap((b) => {
-    if (b.items && b.items.length > 0) {
-      return b.items.map((item: any) => ({
+    const items: MemberBookingItem[] = b.items && b.items.length > 0
+      ? b.items
+      : [
+          {
+            id: b.id,
+            itemType: b.itemType,
+            roomType: b.roomType ?? null,
+            referenceId: b.productId ?? 0,
+            title: b.itemName,
+            description: null,
+            status: b.status,
+            quantity: 1,
+            quantityCancelled: b.status === "cancelled" ? 1 : 0,
+            remainingQuantity: b.status === "cancelled" ? 0 : 1,
+            unitAmount: b.originalAmount ?? b.amount ?? 0,
+            totalAmount: b.amount ?? 0,
+            currency: b.currency || "NPR",
+            bookingDate: b.bookedFor ? b.bookedFor.slice(0, 10) : "",
+            bookingTime: b.bookingTime || extractTimeFromIso(b.bookedFor),
+            scheduledAt: b.bookedFor,
+          },
+        ];
+
+    return items.map((item) => {
+      const quantity = item.quantity ?? 1;
+      const quantityCancelled = item.quantityCancelled ?? 0;
+      const remainingQuantity = item.remainingQuantity ?? Math.max(0, quantity - quantityCancelled);
+      const totalAmount = item.totalAmount !== undefined ? item.totalAmount : b.amount;
+      const unitAmount = item.unitAmount ?? (quantity > 0 ? Math.round(totalAmount / quantity) : totalAmount);
+      const currency = item.currency || b.currency || "NPR";
+      const displayAmount = resolveBookingDisplayAmount(
+        totalAmount,
+        quantity,
+        remainingQuantity,
+        quantityCancelled,
+        isCancelledTab,
+      );
+      const scheduledSource = item.bookingDate || item.scheduledAt || b.bookedFor;
+
+      return {
         id: item.id,
         bookingId: b.id,
-        uniqueId: `${b.id}-${item.id}`,
+        uniqueId: b.items && b.items.length > 0 ? `${b.id}-${item.id}` : b.id.toString(),
+        bookingCode: b.bookingCode,
         title: item.title,
-        type: (item.itemType === "session"
-          ? "Session"
-          : item.itemType === "spa"
-            ? "Spa"
-            : item.itemType === "pass"
-              ? "Pass"
-              : "Session") as "Session" | "Spa" | "Pass",
-        date: formatDate(item.bookingDate),
-        time: item.bookingTime,
-        bookingDate: item.bookingDate,
+        type: mapBookingType(item.itemType),
+        date: formatShortDate(scheduledSource),
+        time: item.bookingTime || b.bookingTime || extractTimeFromIso(item.scheduledAt || b.bookedFor),
+        bookingDate: item.bookingDate || (b.bookedFor ? b.bookedFor.slice(0, 10) : ""),
+        scheduledAt: item.scheduledAt || b.bookedFor,
         location: "",
         description: item.description
           ? item.description.replace(/<[^>]*>?/g, "")
           : "",
-        price: `${item.currency} ${item.totalAmount !== undefined ? item.totalAmount : b.amount}`,
-        image: b.bannerUrl,
-        status: activeTab.value as "UPCOMING" | "PAST" | "CANCELED",
-        productId: item.referenceId || b.productId,
+        currency,
+        quantity,
+        quantityCancelled,
+        remainingQuantity,
+        unitAmount,
+        totalAmount,
+        price: `${currency} ${formatPrice(displayAmount)}`,
+        image: b.bannerUrl ?? undefined,
+        status: item.status || activeTab.value,
+        productId: item.referenceId || b.productId || undefined,
         itemType: item.itemType,
         refundStatus: b.refundStatus,
         visitors: b.visitors || [],
-      }));
-    }
-
-    return [
-      {
-        id: b.id,
-        uniqueId: b.id.toString(),
-        title: b.itemName,
-        type: (b.itemType === "session"
-          ? "Session"
-          : b.itemType === "spa"
-            ? "Spa"
-            : b.itemType === "pass"
-              ? "Pass"
-              : "Session") as "Session" | "Spa" | "Pass",
-        date: formatDate(b.bookedFor),
-        time: b.bookedFor ? formatDate(new Date(b.bookedFor), "hh:mm a") : "",
-        location: "",
-        price: `${b.currency} ${b.amount}`,
-        image: b.bannerUrl,
-        status: activeTab.value as "UPCOMING" | "PAST" | "CANCELED",
-        productId: b.productId,
-        itemType: b.itemType,
-        refundStatus: b.refundStatus,
-        visitors: b.visitors || [],
-      },
-    ];
+      };
+    });
   });
 });
 
-// Update the tab counts dynamically based on bookings data
 const tabs = computed(() => {
   const pastCount = summaryData.value?.pastBookings || 0;
 
@@ -487,6 +539,7 @@ const filteredPasses = computed(() => {
 });
 
 watch(activeTab, async () => {
+  pagination.value.page = 1;
   await fetchBookings();
 });
 
