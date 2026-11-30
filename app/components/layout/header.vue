@@ -99,10 +99,16 @@ const getColorClass = computed(() => {
   };
 });
 
-function handleLogout(): void {
-  isSignOutModalOpen.value = false;
-  authStore.logout();
-  router.replace({ name: "login" });
+async function handleLogout(): Promise<void> {
+  loadingSignOut.value = true;
+  try {
+    await authStore.logout();
+    isSignOutModalOpen.value = false;
+    await router.replace({ name: "login" });
+  }
+  finally {
+    loadingSignOut.value = false;
+  }
 }
 
 onMounted(() => {
