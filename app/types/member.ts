@@ -67,6 +67,9 @@ export type MemberBookingItem = {
   id: number;
   itemType: string;
   roomType: string | null;
+  venue?: string | null;
+  venueType?: string | null;
+  location?: string | null;
   referenceId: number;
   title: string;
   description: string | null;
@@ -88,6 +91,9 @@ type MemberBooking = {
   itemName: string;
   itemType: string;
   roomType?: string | null;
+  venue?: string | null;
+  venueType?: string | null;
+  location?: string | null;
   serviceOfferingName?: string | null;
   serviceDuration?: string | null;
   productId: number | null;

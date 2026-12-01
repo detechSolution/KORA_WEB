@@ -8,7 +8,7 @@ import useScreen from "~/composables/use-screen.js";
 import { useSessionStore } from "~/stores/session";
 import { getApiErrorMessage } from "~/utils/error";
 import { formatDate, normalizeDateTime } from "~/utils/format";
-import { getSessionPath } from "~/utils/session";
+import { formatSessionLocation, getSessionPath } from "~/utils/session";
 import MobileSchedule from "./mobile.vue";
 
 definePageMeta({
@@ -57,7 +57,7 @@ const sessions = computed(() => {
     type: session.type,
     start: normalizeDateTime(session.startsAt),
     end: normalizeDateTime(session.endsAt),
-    location: session.venue,
+    location: formatSessionLocation(session.venue, session.venueType),
     spotsLeft: session.remainingSpots,
     spotsFilled: session.capacity - session.remainingSpots,
     capacity: session.capacity,

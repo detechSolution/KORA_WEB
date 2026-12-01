@@ -158,6 +158,9 @@ const metadataLine = computed(() => {
   if (props.booking.time)
     parts.push(formatTime(props.booking.time));
 
+  if (props.booking.location)
+    parts.push(props.booking.location);
+
   if (props.booking.bookingCode)
     parts.push(props.booking.bookingCode);
 

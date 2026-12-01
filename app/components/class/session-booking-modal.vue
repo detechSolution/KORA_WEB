@@ -8,6 +8,7 @@ import { useAuthStore } from "~/stores/auth";
 import { useCartStore } from "~/stores/cart";
 import { calculatePrice } from "~/utils/helper";
 import { getEffectiveDiscount, getMembershipBenefits } from "~/utils/membership";
+import { formatSessionLocation } from "~/utils/session";
 
 const props = defineProps({
   isOpen: {
@@ -118,7 +119,8 @@ const bookingItem = computed(() => ({
   unitPriceAfterDiscount: singlePricing.value.unitPriceAfterDiscount,
   bookingDate: props.session.sessionDate,
   bookingTime: props.session.startTime,
-  location: props.session.venue,
+  location: formatSessionLocation(props.session.venue, props.session.venueType),
+  venueType: props.session.venueType ?? null,
   image: props.session.bannerUrl,
   visitors: [],
   currentUser: { ...state.currentUser },

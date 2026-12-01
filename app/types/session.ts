@@ -21,6 +21,7 @@ export type Session = {
   lastEditedByName: string;
   lastEditedAt: Date;
   venue: string;
+  venueType?: string | null;
   price: number;
   currency: string;
   isFree: boolean;

@@ -10,6 +10,7 @@ import { useCheckoutStore } from "~/stores/checkout";
 import { usePaymentStore } from "~/stores/payment";
 import { getCartItemBadge } from "~/utils/cart";
 import { getApiErrorMessage } from "~/utils/error";
+import { formatSessionLocation } from "~/utils/session";
 
 definePageMeta({
   layout: "default",
@@ -435,7 +436,7 @@ onUnmounted(() => {
                         class="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground"
                       >
                         <UIcon name="i-lucide-map-pin" class="w-3 h-3" />
-                        <span>{{ item.location }}</span>
+                        <span>{{ formatSessionLocation(item.location, item.venueType) }}</span>
                       </div>
                     </div>
 

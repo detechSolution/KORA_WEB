@@ -9,6 +9,7 @@ import { useAuthStore } from "~/stores/auth";
 import { useCartStore } from "~/stores/cart";
 import { calculatePrice } from "~/utils/helper";
 import { getMembershipBenefits } from "~/utils/membership";
+import { formatSessionLocation } from "~/utils/session";
 
 type Recipient = {
   fullName: string;
@@ -90,7 +91,8 @@ const bookingItem = computed(() => ({
   unitPriceAfterDiscount: pricing.value.unitPriceAfterDiscount,
   bookingDate: props.session.sessionDate,
   bookingTime: props.session.startTime,
-  location: props.session.venue,
+  location: formatSessionLocation(props.session.venue, props.session.venueType),
+  venueType: props.session.venueType ?? null,
   image: props.session.bannerUrl,
   subtotal: pricing.value.subtotal,
   discountAmount: pricing.value.discountAmount,

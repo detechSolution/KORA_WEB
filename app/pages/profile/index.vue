@@ -11,6 +11,7 @@ import { useMemberStore } from "~/stores/member";
 import { getApiErrorMessage, isApiError } from "~/utils/error";
 import { formatDate, formatPrice, formatShortDate } from "~/utils/format";
 import { IMAGES } from "~/utils/images";
+import { formatSessionLocation } from "~/utils/session";
 
 definePageMeta({
   auth: true,
@@ -475,6 +476,9 @@ const filteredBookings = computed<Booking[]>(() => {
             id: b.id,
             itemType: b.itemType,
             roomType: b.roomType ?? null,
+            venue: b.venue ?? null,
+            venueType: b.venueType ?? null,
+            location: b.location ?? null,
             referenceId: b.productId ?? 0,
             title: b.itemName,
             description: null,
@@ -518,7 +522,10 @@ const filteredBookings = computed<Booking[]>(() => {
         time: item.bookingTime || b.bookingTime || extractTimeFromIso(item.scheduledAt || b.bookedFor),
         bookingDate: item.bookingDate || (b.bookedFor ? b.bookedFor.slice(0, 10) : ""),
         scheduledAt: item.scheduledAt || b.bookedFor,
-        location: "",
+        location: formatSessionLocation(
+          item.venue || item.location || b.venue || b.location,
+          item.venueType ?? b.venueType,
+        ),
         description: item.description
           ? item.description.replace(/<[^>]*>?/g, "")
           : "",
