@@ -769,9 +769,37 @@ onBeforeUnmount(() => {
   .menu-list {
     margin-top: 20px;
   }
+  .menu-item {
+    width: 100%;
+  }
   .menu-title {
     font-size: clamp(36px, 9vw, 52px);
     gap: 20px;
+  }
+  .submenu {
+    position: static;
+    top: auto;
+    left: auto;
+    display: grid;
+    grid-template-rows: 0fr;
+    width: 100%;
+    padding-left: 24px;
+    transform: none;
+    transition:
+      grid-template-rows 380ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 250ms ease,
+      visibility 380ms;
+  }
+  .submenu.is-expanded {
+    grid-template-rows: 1fr;
+    transform: none;
+  }
+  .submenu-clip {
+    min-height: 0;
+  }
+  .submenu-links {
+    padding: 4px 0 14px 16px;
+    white-space: normal;
   }
   .submenu-links a {
     padding: 10px 0;
