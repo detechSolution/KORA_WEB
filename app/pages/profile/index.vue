@@ -248,10 +248,11 @@ async function handleUpdateProfile() {
 
   try {
     loadingProfile.value = true;
-    const trimmedPhone = profileForm.phone?.trim();
+    // const trimmedPhone = profileForm.phone?.trim();
     const payload = {
       ...(profileForm.fullName ? { fullName: profileForm.fullName } : {}),
-      ...(trimmedPhone ? { phoneNumber: trimmedPhone } : {}),
+      // ...(trimmedPhone ? { phoneNumber: trimmedPhone } : {}),
+      phoneNumber: profileForm.phone?.trim() || null,
       height: normalizeOptionalNumber(profileForm.height),
       weight: normalizeOptionalNumber(profileForm.weight),
       injuryHistory: profileForm.injuryHistory ?? "",

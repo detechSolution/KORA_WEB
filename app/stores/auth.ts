@@ -563,7 +563,7 @@ export const useAuthStore = defineStore("auth", () => {
 
   const updateProfile = async (payload: {
     fullName?: string;
-    phoneNumber?: string;
+    phoneNumber?: string | null;
     height?: number | null;
     weight?: number | null;
     injuryHistory?: string;
