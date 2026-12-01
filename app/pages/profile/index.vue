@@ -453,10 +453,7 @@ const user = computed(() => {
     },
     stats: {
       todayBookings: summaryData.value?.todayBookings || 0,
-      totalBookings: (summaryData.value?.cancelledBookings || 0)
-        + (summaryData.value?.cancellationRequests || 0)
-        + (summaryData.value?.pastBookings || 0)
-        + (summaryData.value?.upcomingBookings || 0),
+      totalBookings: summaryData.value?.totalBookings || 0,
       upcoming: summaryData.value?.upcomingBookings || 0,
       canceled: (summaryData.value?.cancelledBookings || 0)
         + (summaryData.value?.cancellationRequests || 0),
@@ -554,7 +551,7 @@ const tabs = computed(() => {
     { value: "TODAY", label: `TODAY (${user.value.stats.todayBookings})` },
     { value: "UPCOMING", label: `UPCOMING (${user.value.stats.upcoming})` },
     { value: "PAST", label: `PAST (${pastCount})` },
-    { value: "CANCELED", label: `CANCELED (${user.value.stats.canceled})` },
+    { value: "CANCELED", label: `CANCELLED (${user.value.stats.canceled})` },
   ];
 });
 
@@ -708,7 +705,7 @@ onMounted(async () => {
               name="i-lucide-x-square"
               class="w-3.5 h-3.5 text-[#B59A6D]"
             />
-            CANCELED BOOKINGS
+            CANCELLED BOOKINGS
           </div>
           <div class="font-serif text-3xl text-foreground">
             {{ user.stats.canceled }}

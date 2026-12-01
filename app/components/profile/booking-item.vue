@@ -209,7 +209,7 @@ async function handleCancelRequest(payload: RequestCancellationPayload) {
     const itemId = props.booking.id;
     await memberStore.requestBookingCancellation(bookingId, itemId, payload);
 
-    success({ message: "Cancellation requested successfully" });
+    success({ message: "Cancellation successfull" });
 
     emit("fetchBookings");
     emit("fetchDashboardData");
