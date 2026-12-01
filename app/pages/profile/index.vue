@@ -444,7 +444,10 @@ const user = computed(() => {
     },
     stats: {
       todayBookings: summaryData.value?.todayBookings || 0,
-      totalBookings: summaryData.value?.totalBookings || 0,
+      totalBookings: (summaryData.value?.cancelledBookings || 0)
+        + (summaryData.value?.cancellationRequests || 0)
+        + (summaryData.value?.pastBookings || 0)
+        + (summaryData.value?.upcomingBookings || 0),
       upcoming: summaryData.value?.upcomingBookings || 0,
       canceled: (summaryData.value?.cancelledBookings || 0)
         + (summaryData.value?.cancellationRequests || 0),
