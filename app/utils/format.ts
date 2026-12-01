@@ -33,8 +33,18 @@ export function formatTime(time: string): string {
  * formatDate("2026-05-29", "MM-DD-YYYY");
  * // 05-29-2026
  */
+function parseCalendarDate(date: string | Date): Date {
+  if (typeof date === "string") {
+    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
+    return dateOnly
+      ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+      : new Date(date);
+  }
+  return date;
+}
+
 export function formatDate(date: string | Date, format?: string): string {
-  const parsedDate = new Date(date);
+  const parsedDate = parseCalendarDate(date);
 
   if (Number.isNaN(parsedDate.getTime())) {
     return "";
@@ -66,16 +76,7 @@ export function formatShortDate(date: string | Date): string {
   if (!date)
     return "";
 
-  let parsedDate: Date;
-  if (typeof date === "string") {
-    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
-    parsedDate = dateOnly
-      ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
-      : new Date(date);
-  }
-  else {
-    parsedDate = date;
-  }
+  const parsedDate = parseCalendarDate(date);
 
   if (Number.isNaN(parsedDate.getTime()))
     return "";

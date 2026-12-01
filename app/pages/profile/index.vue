@@ -419,8 +419,15 @@ const user = computed(() => {
         membershipData.value?.planName
         || authStore.user?.membership?.plan?.name
         || "Active Membership",
+      startDate: formatDate(
+        membershipData.value?.subscriptionStartDate
+        || (membershipData.value as any)?.validFrom
+        || authStore.user?.membership?.validFrom
+        || "",
+      ),
       endDate: formatDate(
         membershipData.value?.subscriptionEndDate
+        || (membershipData.value as any)?.validTo
         || authStore.user?.membership?.validTo
         || "",
       ),
@@ -907,14 +914,14 @@ onMounted(async () => {
                 class="grid grid-cols-1 pt-4 mt-4 border-t border-border/40 gap-4"
                 :class="hasFreezeDates ? 'sm:grid-cols-4' : 'sm:grid-cols-3'"
               >
-                <div>
+                <div v-if="user.membership.startDate">
                   <div
                     class="text-[9px] font-bold tracking-widest uppercase text-stone-500 mb-1"
                   >
-                    MEMBER SINCE
+                    MEMBERSHIP STARTS
                   </div>
                   <div class="text-base text-foreground font-serif">
-                    {{ user.memberSince }}
+                    {{ user.membership.startDate }}
                   </div>
                 </div>
 
