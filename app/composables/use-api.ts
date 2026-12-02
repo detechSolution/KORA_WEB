@@ -156,7 +156,7 @@ function createHttpClient(config: HttpClientConfig) {
         throw new Error("Request timeout");
       }
       if (isApiError(error)) {
-        if (error.status === 401) {
+        if (error.status === 401 && endpoint !== API_ENDPOINTS.AUTH.LOGOUT) {
           useAuthStore().setUnAuthorizedError(true);
         }
         const errorCode = (error.data?.code || "").toLowerCase();

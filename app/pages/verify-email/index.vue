@@ -140,9 +140,9 @@ async function handleResend(): Promise<void> {
   }
 }
 
-function handleSignOut(): void {
-  authStore.logout();
-  router.replace({ name: "login" });
+async function handleSignOut(): Promise<void> {
+  await authStore.logout();
+  await router.replace({ name: "login" });
 }
 </script>
 

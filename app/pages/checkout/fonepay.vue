@@ -142,8 +142,12 @@ async function checkStatusFallback() {
     const res = (await http.post(`${API_ENDPOINTS.PAYMENT.FONEPAY_STATUS}`, {
       checkoutCode: checkoutData.value.checkoutCode,
     })) as any;
+    const payload = res?.data ?? res;
+    const isPaid = payload?.payment?.success === true
+      || payload?.verified === true
+      || String(payload?.status || "").toLowerCase() === "paid";
 
-    if (res && res.payment.success === true) {
+    if (isPaid) {
       handlePaymentSuccess();
     }
     else {

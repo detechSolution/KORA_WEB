@@ -248,12 +248,11 @@ export const useAuthStore = defineStore("auth", () => {
     clearCartItems();
   };
 
-  const logout = (): void => {
+  const logout = async (): Promise<void> => {
+    const accessToken = storage.getAccessToken();
+    const refreshToken = storage.getRefreshToken();
+
     try {
-      // Client-side logout only: no logout API is available. Clear every
-      // credential and cached identity the browser holds so this client can
-      // no longer use or display the previous session. Already-issued backend
-      // tokens cannot be revoked from here.
       storage.removeTokens();
     }
     catch (error: unknown) {
@@ -263,6 +262,24 @@ export const useAuthStore = defineStore("auth", () => {
       clearData();
       lastAuthCheck.value = 0;
       isCheckingAuth.value = false;
+    }
+
+    if (!refreshToken && !accessToken) {
+      return;
+    }
+
+    try {
+      const headers = accessToken
+        ? { Authorization: `Bearer ${accessToken}` }
+        : undefined;
+      await http.post(
+        API_ENDPOINTS.AUTH.LOGOUT,
+        refreshToken ? { refreshToken } : {},
+        headers,
+      );
+    }
+    catch (error: unknown) {
+      console.error(error, "Logout API Error");
     }
   };
 
@@ -328,7 +345,7 @@ export const useAuthStore = defineStore("auth", () => {
     }
     catch (error: unknown) {
       console.error(error, "Check Auth Error");
-      logout();
+      await logout();
     }
     finally {
       isCheckingAuth.value = false;
@@ -546,9 +563,9 @@ export const useAuthStore = defineStore("auth", () => {
 
   const updateProfile = async (payload: {
     fullName?: string;
-    phoneNumber?: string;
-    height?: number;
-    weight?: number;
+    phoneNumber?: string | null;
+    height?: number | null;
+    weight?: number | null;
     injuryHistory?: string;
     preferences?: string;
   }): Promise<void> => {

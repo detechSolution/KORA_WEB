@@ -9,6 +9,7 @@ import { useAuthStore } from "~/stores/auth";
 import { useCartStore } from "~/stores/cart";
 import { calculatePrice } from "~/utils/helper";
 import { getMembershipBenefits } from "~/utils/membership";
+import { formatSessionLocation } from "~/utils/session";
 
 type Recipient = {
   fullName: string;
@@ -90,7 +91,8 @@ const bookingItem = computed(() => ({
   unitPriceAfterDiscount: pricing.value.unitPriceAfterDiscount,
   bookingDate: props.session.sessionDate,
   bookingTime: props.session.startTime,
-  location: props.session.venue,
+  location: formatSessionLocation(props.session.venue, props.session.venueType),
+  venueType: props.session.venueType ?? null,
   image: props.session.bannerUrl,
   subtotal: pricing.value.subtotal,
   discountAmount: pricing.value.discountAmount,
@@ -143,7 +145,7 @@ function nextStep() {
 
 function addToCart() {
   cartStore.addToCart(bookingItem.value);
-  success({ message: "Gift class added to cart successfully!" });
+  success({ message: `Gift ${props.session.type || "session"} added to cart successfully!` });
   close();
 }
 
@@ -185,7 +187,7 @@ function proceedToCheckout() {
                 Who Is This Gift For?
               </h2>
               <p class="text-xs text-[#A08860]">
-                Enter the details of the person receiving this gifted session.
+                Enter the details of the person receiving this gifted {{ session.type || "session" }}.
               </p>
             </div>
 

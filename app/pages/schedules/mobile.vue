@@ -7,7 +7,7 @@ import { usePagination } from "~/composables/use-pagination";
 import { useSessionStore } from "~/stores/session";
 import { getApiErrorMessage } from "~/utils/error";
 import { formatDate } from "~/utils/format";
-import { getSessionPath } from "~/utils/session";
+import { formatSessionLocation, getSessionPath } from "~/utils/session";
 
 type SessionType = "event" | "class" | "workshop";
 
@@ -27,6 +27,7 @@ type Session = {
   availability: number;
   price: number;
   venue?: string;
+  venueType?: string | null;
   location?: string;
   currency?: string;
   [key: string]: any;
@@ -226,7 +227,7 @@ function getSessionTitle(session: Session) {
 }
 
 function getSessionLocation(session: Session) {
-  return session.venue || session.location || "Location not specified";
+  return formatSessionLocation(session.venue || session.location, session.venueType) || "Location not specified";
 }
 
 watch(displayedMonth, async (newMonth, oldMonth) => {

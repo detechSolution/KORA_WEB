@@ -5,6 +5,7 @@ import { useRouter } from "vue-router";
 import { getHttp } from "~/composables/use-api";
 import { API_ENDPOINTS } from "~/config/constants";
 import { usePaymentStore } from "~/stores/payment";
+import { getApiErrorMessage } from "~/utils/error";
 
 const props = defineProps<{
   isOpen: boolean;
@@ -70,26 +71,35 @@ async function verifyPayment() {
   isVerifying.value = true;
   verifyError.value = null;
 
-  if (!paymentInfo.value?.statusCheckPath || !checkoutData.value?.checkoutCode) {
+  if (!checkoutData.value?.checkoutCode) {
     verifyError.value = "Missing payment details. Please close and try again.";
     isVerifying.value = false;
     return;
   }
 
+  const statusEndpoint = paymentInfo.value?.statusCheckPath || API_ENDPOINTS.PAYMENT.FONEPAY_STATUS;
+
   try {
-    const res = (await http.post(`${API_ENDPOINTS.PAYMENT.FONEPAY_STATUS}`, {
+    const res = (await http.post(statusEndpoint, {
       checkoutCode: checkoutData.value.checkoutCode,
     })) as any;
+    const payload = res?.data ?? res;
+    const isPaid = payload?.payment?.success === true
+      || payload?.verified === true
+      || String(payload?.status || "").toLowerCase() === "paid";
 
-    if (res && res.payment.success === true) {
+    if (isPaid) {
       handlePaymentSuccess();
     }
     else {
       verifyError.value = "Payment not confirmed yet. Please wait a moment and try again.";
     }
   }
-  catch {
-    verifyError.value = "Could not verify payment. Please try again.";
+  catch (err: unknown) {
+    verifyError.value = getApiErrorMessage(
+      err,
+      "Could not verify payment. Please try again.",
+    );
   }
   finally {
     isVerifying.value = false;

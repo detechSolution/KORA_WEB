@@ -4,8 +4,8 @@ import { useRoute } from "vue-router";
 
 const STORAGE_KEY = "kora-xterra-popup-hidden-permanently";
 const CAMPAIGN_START = "2026-11-24";
-// November has 30 days, so the requested 28th–31st window ends on Nov 30.
-const CAMPAIGN_END = "2026-11-30";
+// November has 30 days, so the requested 28th–29st window ends on Nov 29.
+const CAMPAIGN_END = "2026-11-29";
 
 const route = useRoute();
 const { success: showSuccess } = useNotification();

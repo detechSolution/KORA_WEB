@@ -4,7 +4,7 @@ import type { Session } from "~/types/session";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { IMAGES } from "~/utils/images";
-import { getSessionPath } from "~/utils/session";
+import { formatSessionLocation, getSessionPath } from "~/utils/session";
 
 const props = defineProps({
   gifting: { type: Boolean, default: false },
@@ -18,6 +18,9 @@ const emit = defineEmits<{ viewGift: [session: Session] }>();
 const router = useRouter();
 const imageError = ref(false);
 const fallbackAvatar = computed(() => IMAGES.BLACK_LOGO);
+const displayLocation = computed(() =>
+  formatSessionLocation(props.session.venue, props.session.venueType),
+);
 function viewDetail() {
   if (props.gifting)
     emit("viewGift", props.session);
@@ -86,7 +89,7 @@ function viewDetail() {
       />
 
       <div
-        class="flex items-center gap-5 text-[10px] md:text-xs text-secondary-300 dark:text-secondary-400 font-sans mt-1 select-none"
+        class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] md:text-xs text-secondary-300 dark:text-secondary-400 font-sans mt-1 select-none"
       >
         <span class="flex items-center gap-1.5">
           <UIcon name="i-lucide-clock" class="w-3.5 h-3.5 text-primary/60" />
@@ -96,6 +99,10 @@ function viewDetail() {
         <span class="flex items-center gap-1.5">
           <UIcon name="i-lucide-users" class="w-3.5 h-3.5 text-primary/60" />
           {{ session.remainingSpots }} spots left
+        </span>
+        <span v-if="displayLocation" class="flex items-center gap-1.5">
+          <UIcon name="i-lucide-map-pin" class="w-3.5 h-3.5 text-primary/60" />
+          {{ displayLocation }}
         </span>
       </div>
     </div>

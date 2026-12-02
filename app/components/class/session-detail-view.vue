@@ -6,6 +6,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useNotification } from "~/composables/use-notification";
 import { useAuthStore } from "~/stores/auth";
 import { useSessionStore } from "~/stores/session";
+import { formatSessionLocation } from "~/utils/session";
 
 const props = defineProps({
   gifting: { type: Boolean, default: false },
@@ -68,6 +69,10 @@ const isRebookableType = computed(() => {
 
 // A sold-out session cannot be gifted.
 const isGiftSoldOut = computed(() => (props.session.remainingSpots ?? 0) <= 0);
+
+const displayLocation = computed(() =>
+  formatSessionLocation(props.session.venue, props.session.venueType),
+);
 
 function handleOpenBookingModal() {
   if (!props.gifting && !bookingEnabled)
@@ -287,7 +292,7 @@ async function handleAddToWaitlist() {
                   Location
                 </p>
                 <p class="text-sm text-foreground">
-                  {{ session.venue }}
+                  {{ displayLocation }}
                 </p>
               </div>
             </div>

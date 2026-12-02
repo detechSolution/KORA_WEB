@@ -90,6 +90,7 @@ const passItem = computed(() => ({
   visitors: state.guests,
   currentUser: { ...state.currentUser },
   itemType: "pass",
+  type: "pass",
   finalPrice: pricing.value.finalPrice,
   memberBenefit: props.pass.discountTag,
   bookingDate: formatDate(state.date, "YYYY-MM-DD"),

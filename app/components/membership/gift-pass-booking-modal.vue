@@ -81,6 +81,7 @@ const passItem = computed(() => ({
   price: price.value,
   finalPrice: price.value,
   itemType: "pass",
+  type: "pass",
   isGift: true,
   recipient: { ...state.recipient },
   bookingDate: formatDate(state.date, "YYYY-MM-DD"),

@@ -86,6 +86,7 @@ const membershipItem = computed(() => ({
   price: props.membership.selectedOption.price,
   finalPrice: props.membership.selectedOption.price,
   itemType: "membership",
+  type: "membership",
   memberBenefit: props.membership.selectedOption.memberBenefit,
   bookingDate: validityStart.value,
   ...(validityEnd.value ? { validTo: validityEnd.value } : {}),

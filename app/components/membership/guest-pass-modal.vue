@@ -137,7 +137,7 @@ async function createGuestPass() {
         guestEmail: g.guestEmail,
         guestPhone: g.guestPhone || "",
       })),
-      validOn: formatDate(state.date as any, "YYYY-MM-DD"),
+      validOn: formatDate(state.date, "YYYY-MM-DD"),
     });
 
     success({ message: "Guest pass created successfully!" });
