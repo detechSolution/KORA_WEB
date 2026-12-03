@@ -121,37 +121,35 @@ function getDescriptionItems(description: string) {
 function openPassModal(pass: Passes) {
   if (!props.gifting && !bookingEnabled)
     return;
+  if (!authStore.isAuthenticated) {
+    router.push({ path: "/login", query: { redirect: route.fullPath } });
+    return;
+  }
   if (props.gifting) {
     emit("giftPass", pass);
     return;
   }
-  if (authStore.isAuthenticated) {
-    selectedPass.value = pass;
-    isPassModalOpen.value = true;
-  }
-  else {
-    router.push({ path: "/login", query: { redirect: route.fullPath } });
-  }
+  selectedPass.value = pass;
+  isPassModalOpen.value = true;
 }
 
 function openMembershipModal(tier: any) {
   if (!props.gifting && !bookingEnabled)
     return;
+  if (!authStore.isAuthenticated) {
+    router.push({ path: "/login", query: { redirect: route.fullPath } });
+    return;
+  }
   if (props.gifting) {
     if (tier.selectedOption)
       emit("giftMembership", tier, tier.selectedOption);
     return;
   }
-  if (authStore.isAuthenticated) {
-    selectedMembershipTier.value = tier;
+  selectedMembershipTier.value = tier;
 
-    selectedMembershipPrice.value = `Rs. ${tier.selectedOption?.price?.toLocaleString()}`;
+  selectedMembershipPrice.value = `Rs. ${tier.selectedOption?.price?.toLocaleString()}`;
 
-    isMembershipModalOpen.value = true;
-  }
-  else {
-    router.push({ path: "/login", query: { redirect: route.fullPath } });
-  }
+  isMembershipModalOpen.value = true;
 }
 
 async function getMembershipPlans() {

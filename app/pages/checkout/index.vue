@@ -210,7 +210,7 @@ async function handlePayNowClick() {
               isGift: true,
               giftRecipient: {
                 fullName: item.recipient.fullName,
-                phoneNumber: item.recipient.phone || "",
+                phoneNumber: item.recipient.phone?.trim() || null,
                 email: item.recipient.email,
               },
             }),
