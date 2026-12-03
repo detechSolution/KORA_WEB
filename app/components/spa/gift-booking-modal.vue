@@ -12,6 +12,7 @@ import { getApiErrorMessage } from "~/utils/error";
 import { formatDate, formatPrice } from "~/utils/format";
 import { calculatePrice } from "~/utils/helper";
 import { getMembershipBenefits } from "~/utils/membership";
+import { isValidOptionalPhone, OPTIONAL_PHONE_ERROR_MESSAGE } from "~/utils/validation";
 
 type Recipient = {
   fullName: string;
@@ -85,7 +86,8 @@ const schema = computed(() => [
       fullName: z.string().trim().min(1, "Full name is required"),
       phone: z.coerce
         .string()
-        .regex(/^(?:\d{10})?$/, "Phone number must be exactly 10 digits"),
+        .trim()
+        .refine(isValidOptionalPhone, OPTIONAL_PHONE_ERROR_MESSAGE),
       email: z.string().trim().email("Please enter a valid email address"),
     }),
   }),

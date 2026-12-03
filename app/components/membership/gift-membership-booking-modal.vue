@@ -5,6 +5,7 @@ import { useRouter } from "vue-router";
 import * as z from "zod";
 import { useNotification } from "~/composables/use-notification";
 import { useCartStore } from "~/stores/cart";
+import { isValidOptionalPhone, OPTIONAL_PHONE_ERROR_MESSAGE } from "~/utils/validation";
 
 type Recipient = {
   fullName: string;
@@ -66,7 +67,8 @@ const recipientSchema = z.object({
     fullName: z.string().trim().min(1, "Full name is required"),
     phone: z.coerce
       .string()
-      .regex(/^(?:\d{10})?$/, "Phone number must be exactly 10 digits"),
+      .trim()
+      .refine(isValidOptionalPhone, OPTIONAL_PHONE_ERROR_MESSAGE),
     email: z.string().trim().email("Please enter a valid email address"),
   }),
 });

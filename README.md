@@ -1,6 +1,6 @@
 # Kora Web
 
-Public site for Kora. Members browse sessions, spa, memberships, and schedules, then book and pay. Guests can inquire, buy gift cards, and create an account.
+Public site for Kora. Members browse sessions, spa, memberships, and schedules, then book, and pay. Guests can inquire, buy gift cards, and create an account.
 
 ## Tech stack
 

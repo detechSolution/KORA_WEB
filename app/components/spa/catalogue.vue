@@ -66,18 +66,17 @@ async function getSpaLists() {
 function handleOpenBookingModal(subTypeId?: number | string) {
   if (!props.gifting && !bookingEnabled)
     return;
+  if (!authStore.isAuthenticated) {
+    router.push({ path: "/login", query: { redirect: route.fullPath } });
+    return;
+  }
   selectedSubTypeId.value = subTypeId || null;
 
   if (props.gifting) {
     isGiftBookingModalOpen.value = true;
     return;
   }
-  if (authStore.isAuthenticated) {
-    isBookingModalOpen.value = true;
-  }
-  else {
-    router.push({ path: "/login", query: { redirect: route.fullPath } });
-  }
+  isBookingModalOpen.value = true;
 }
 
 onMounted(() => {

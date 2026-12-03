@@ -79,16 +79,15 @@ function handleOpenBookingModal() {
     return;
   if (isEnded.value)
     return;
+  if (!authStore.isAuthenticated) {
+    router.push({ path: "/login", query: { redirect: route.fullPath } });
+    return;
+  }
   if (props.gifting) {
     emit("gift", props.session);
     return;
   }
-  if (authStore.isAuthenticated) {
-    isBookingModalOpen.value = true;
-  }
-  else {
-    router.push({ path: "/login", query: { redirect: route.fullPath } });
-  }
+  isBookingModalOpen.value = true;
 }
 
 async function handleAddToWaitlist() {
