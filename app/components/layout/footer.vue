@@ -18,6 +18,7 @@ const navColumns = [
       { label: "SPA RITUALS", to: "/spa" },
       { label: "MEMBERSHIP", to: "/membership" },
       { label: "SCHEDULE", to: "/schedules" },
+      { label: "PERSONAL TRAINING", to: "/personal-training" },
     ],
   },
   {
