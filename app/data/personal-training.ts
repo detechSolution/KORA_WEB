@@ -35,6 +35,7 @@ export type CoachProfile = {
 
 const DEFAULT_COACH_BIO
   = "Known for composed, technical precision and sustainable strength that supports life well beyond the floor.";
+const DEFAULT_COACH_PHOTO = IMAGES.BLACK_LOGO;
 
 export const COACHES: CoachProfile[] = [
   {
@@ -42,7 +43,7 @@ export const COACHES: CoachProfile[] = [
     name: "KORA Coach 01",
     primarySpecialty: "Strength & Conditioning",
     focuses: ["Strength & Conditioning"],
-    photo: IMAGES.REHAB_GYM,
+    photo: DEFAULT_COACH_PHOTO,
     experience: "6+ years coaching",
     credential: "Certified in CSCS / NASM",
     specialties: [
@@ -59,7 +60,7 @@ export const COACHES: CoachProfile[] = [
     name: "KORA Coach 02",
     primarySpecialty: "Calisthenics & Mobility",
     focuses: ["Calisthenics & Mobility"],
-    photo: IMAGES.REHAB_MOVEMENT,
+    photo: DEFAULT_COACH_PHOTO,
     experience: "6+ years coaching",
     credential: "Certified in CSCS / NASM",
     specialties: [
@@ -76,7 +77,7 @@ export const COACHES: CoachProfile[] = [
     name: "KORA Coach 03",
     primarySpecialty: "Yoga, Breath & Restorative Flow",
     focuses: ["Yoga & Breathwork"],
-    photo: IMAGES.REHAB_MEDITATE,
+    photo: DEFAULT_COACH_PHOTO,
     experience: "6+ years coaching",
     credential: "Certified in RYT / Breathwork & Movement",
     specialties: [
@@ -93,7 +94,7 @@ export const COACHES: CoachProfile[] = [
     name: "KORA Coach 04",
     primarySpecialty: "Strength & Conditioning",
     focuses: ["Strength & Conditioning", "Rehab-Informed Coaching"],
-    photo: IMAGES.REHAB_THERAPY,
+    photo: DEFAULT_COACH_PHOTO,
     experience: "6+ years coaching",
     credential: "Certified in CSCS / NASM",
     specialties: [
@@ -110,7 +111,7 @@ export const COACHES: CoachProfile[] = [
     name: "KORA Coach 05",
     primarySpecialty: "Strength & Conditioning",
     focuses: ["Strength & Conditioning", "Rehab-Informed Coaching"],
-    photo: IMAGES.WELLNESS_CLASS,
+    photo: DEFAULT_COACH_PHOTO,
     experience: "6+ years coaching",
     credential: "Certified in CSCS / NASM",
     specialties: [
@@ -127,7 +128,7 @@ export const COACHES: CoachProfile[] = [
     name: "KORA Coach 06",
     primarySpecialty: "Strength & Conditioning",
     focuses: ["Strength & Conditioning"],
-    photo: IMAGES.REHAB_SANCTUARY,
+    photo: DEFAULT_COACH_PHOTO,
     experience: "6+ years coaching",
     credential: "Certified in CSCS / NASM",
     specialties: [

@@ -21,6 +21,20 @@ useSeoMeta({
     "Personalized one-on-one coaching at KORA crafted around your body, pace, and stillness.",
 });
 
+const colorMode = useColorMode();
+const isDark = computed(() => colorMode.value === "dark");
+
+function isLogoPhoto(photo: string): boolean {
+  return photo === IMAGES.BLACK_LOGO || photo === IMAGES.WHITE_LOGO;
+}
+
+function getCoachPhotoSrc(photo: string): string {
+  if (isLogoPhoto(photo)) {
+    return isDark.value ? IMAGES.WHITE_LOGO : IMAGES.BLACK_LOGO;
+  }
+  return photo;
+}
+
 const selectedFocus = ref<CoachFocus>("All");
 const selectedCoach = ref<CoachProfile | null>(null);
 const coachFocusFilters = COACH_FOCUSES.map(focus => ({
@@ -136,13 +150,20 @@ function closeCoachModal() {
           class="group text-left border border-border bg-card/40 dark:bg-secondary-800/30 rounded-xs overflow-hidden transition-colors hover:border-primary-700 focus-visible:outline-2 focus-visible:outline-primary cursor-pointer flex flex-col"
           @click="openCoachModal(coach)"
         >
-          <div class="w-full aspect-[4/5] overflow-hidden bg-muted relative">
+          <div
+            class="w-full aspect-[3/2] overflow-hidden relative flex items-center justify-center"
+            :class="isLogoPhoto(coach.photo) ? 'bg-[#F7F4EE] dark:bg-secondary-800/60' : 'bg-muted'"
+          >
             <img
-              :src="coach.photo"
+              :src="getCoachPhotoSrc(coach.photo)"
               :alt="coach.name"
-              class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              class="transition-transform duration-700 ease-out group-hover:scale-105"
+              :class="isLogoPhoto(coach.photo) ? 'w-44 max-w-[65%] h-auto object-contain' : 'w-full h-full object-cover'"
             >
-            <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+            <div
+              v-if="!isLogoPhoto(coach.photo)"
+              class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity"
+            />
           </div>
           <div class="p-6 flex flex-col gap-1.5 w-full">
             <h3 class="font-serif text-2xl text-foreground font-normal tracking-wide">
@@ -338,11 +359,14 @@ function closeCoachModal() {
       @close="closeCoachModal"
     >
       <div class="max-h-[calc(90vh-6rem)] overflow-y-auto grid grid-cols-1 md:grid-cols-[270px_1fr] gap-6 md:gap-8 border-t border-border/70 pt-6">
-        <div class="relative w-full aspect-[4/5] overflow-hidden rounded-lg bg-muted shrink-0">
+        <div
+          class="relative w-full aspect-[4/3] overflow-hidden rounded-lg shrink-0 flex items-center justify-center"
+          :class="isLogoPhoto(selectedCoach.photo) ? 'bg-[#F7F4EE] dark:bg-secondary-800/60' : 'bg-muted'"
+        >
           <img
-            :src="selectedCoach.photo"
+            :src="getCoachPhotoSrc(selectedCoach.photo)"
             :alt="selectedCoach.name"
-            class="w-full h-full object-cover"
+            :class="isLogoPhoto(selectedCoach.photo) ? 'w-44 max-w-[65%] h-auto object-contain' : 'w-full h-full object-cover'"
           >
           <span
             class="md:hidden absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 dark:bg-secondary-900/90 backdrop-blur-sm px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-foreground shadow-sm"
