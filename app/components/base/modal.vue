@@ -11,6 +11,7 @@ type Props = {
   modalWidth?: number;
   /** When set (e.g. "90vh"), constrains modal height and makes body scrollable */
   modalMaxHeight?: string;
+  showClose?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -19,6 +20,7 @@ const props = withDefaults(defineProps<Props>(), {
   overlay: true,
   modalWidth: 600,
   modalMaxHeight: undefined,
+  showClose: true,
   title: "Modal",
   description: "",
 });
@@ -68,6 +70,7 @@ const ui = computed(() => {
   <UModal
     v-model:open="isOpen"
     :dismissible="dismissible"
+    :close="showClose"
     :fullscreen="fullscreen"
     :ui="ui"
     transition

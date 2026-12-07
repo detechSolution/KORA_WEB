@@ -60,6 +60,12 @@ const menuItems: MenuItem[] = [
     imagePosition: "75%",
   },
   {
+    name: "Personal Training",
+    path: "/personal-training",
+    image: "/images/rehabilitation/gym.webp",
+    imagePosition: "50%",
+  },
+  {
     name: "Guest Pass",
     path: "/guest-pass",
     image: "/images/sidebar/guest_pass.webp",

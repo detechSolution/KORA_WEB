@@ -1,11 +1,23 @@
 <script setup lang="ts">
 import QRCode from "qrcode";
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { getHttp } from "~/composables/use-api";
 import { API_ENDPOINTS } from "~/config/constants";
 import { usePaymentStore } from "~/stores/payment";
 import { getApiErrorMessage } from "~/utils/error";
+
+type WsConnectionStatus = "idle" | "connecting" | "connected" | "verified" | "error" | "disconnected";
+
+type FonepayWsTransactionStatus = {
+  success?: boolean;
+  message?: string;
+  QRVerified?: boolean;
+  paymentSuccess?: boolean;
+  remarks1?: string;
+  remarks2?: string;
+  [key: string]: unknown;
+};
 
 const props = defineProps<{
   isOpen: boolean;
@@ -14,6 +26,10 @@ const props = defineProps<{
 const emit = defineEmits<{
   close: [];
 }>();
+
+const LONG_WAIT_THRESHOLD_MS = 30_000;
+const MAX_WS_RECONNECTS = 2;
+const STATUS_RETRY_DELAYS_MS = [0, 1500, 3000];
 
 const colorMode = useColorMode();
 const isDark = computed(() => colorMode.value === "dark");
@@ -28,38 +44,179 @@ const router = useRouter();
 const paymentStore = usePaymentStore();
 
 const qrCodeUrl = ref<string>("");
+const wsStatus = ref<WsConnectionStatus>("idle");
 const isVerifying = ref(false);
 const verifyError = ref<string | null>(null);
+const showManualVerify = ref(false);
+const isLongWait = ref(false);
+const showCancelConfirm = ref(false);
 
 const checkoutData = computed(() => paymentStore.checkout);
 const paymentInfo = computed(() => checkoutData.value?.payment);
 
-// const steps = [
-//   { icon: "i-lucide-qr-code", label: "Scan QR" },
-//   { icon: "i-lucide-smartphone", label: "Pay on App" },
-//   { icon: "i-lucide-check-circle", label: "Confirm Here" },
-// ];
+let ws: WebSocket | null = null;
+let longWaitTimer: ReturnType<typeof setTimeout> | undefined;
+let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+let activeSession = 0;
+let reconnectAttempts = 0;
+let hasSettled = false;
 
-watch(
-  () => [props.isOpen, paymentInfo.value?.qrCode],
-  async ([open, qrCode]) => {
-    if (open && qrCode) {
-      try {
-        qrCodeUrl.value = await QRCode.toDataURL(qrCode as string, {
-          width: 280,
-          margin: 1,
-          color: { dark: "#1a1a1a", light: "#ffffff" },
-        });
-      }
-      catch {
-        console.error("Failed to generate QR code");
-      }
+const statusIndicatorText = computed(() => {
+  if (isVerifying.value) {
+    return "Confirming your payment…";
+  }
+  switch (wsStatus.value) {
+    case "verified":
+      return "QR scanned — waiting for payment confirmation…";
+    case "connected":
+      return "Waiting for payment confirmation…";
+    case "connecting":
+      return "Connecting to Fonepay…";
+    case "error":
+    case "disconnected":
+      return "Live updates unavailable. You can verify manually below.";
+    default:
+      return "Preparing payment session…";
+  }
+});
+
+function clearTimers() {
+  if (longWaitTimer !== undefined) {
+    clearTimeout(longWaitTimer);
+    longWaitTimer = undefined;
+  }
+  if (reconnectTimer !== undefined) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = undefined;
+  }
+}
+
+function closeWebSocket() {
+  if (!ws) {
+    return;
+  }
+  ws.onopen = null;
+  ws.onmessage = null;
+  ws.onerror = null;
+  ws.onclose = null;
+  if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
+    ws.close();
+  }
+  ws = null;
+}
+
+function cleanupSession() {
+  activeSession++;
+  clearTimers();
+  closeWebSocket();
+}
+
+function resetState() {
+  qrCodeUrl.value = "";
+  wsStatus.value = "idle";
+  isVerifying.value = false;
+  verifyError.value = null;
+  showManualVerify.value = false;
+  isLongWait.value = false;
+  showCancelConfirm.value = false;
+  reconnectAttempts = 0;
+  hasSettled = false;
+}
+
+function parseWsMessage(rawData: unknown): {
+  qrVerified: boolean;
+  paymentSuccess?: boolean;
+  remarks?: string;
+} | null {
+  if (typeof rawData !== "string") {
+    return null;
+  }
+
+  let outer: Record<string, unknown>;
+  try {
+    outer = JSON.parse(rawData) as Record<string, unknown>;
+  }
+  catch {
+    return null;
+  }
+
+  let txStatus: FonepayWsTransactionStatus | null = null;
+  const rawTx = outer.transactionStatus;
+  if (typeof rawTx === "string") {
+    try {
+      txStatus = JSON.parse(rawTx) as FonepayWsTransactionStatus;
     }
-  },
-  { immediate: true },
-);
+    catch {
+      txStatus = null;
+    }
+  }
+  else if (rawTx && typeof rawTx === "object") {
+    txStatus = rawTx as FonepayWsTransactionStatus;
+  }
+
+  const paymentSuccess = typeof txStatus?.paymentSuccess === "boolean"
+    ? txStatus.paymentSuccess
+    : typeof outer.paymentSuccess === "boolean"
+      ? outer.paymentSuccess
+      : undefined;
+
+  const qrVerified = txStatus?.QRVerified === true
+    || txStatus?.[" QRVerified"] === true
+    || String(txStatus?.message || "").trim().toUpperCase() === "VERIFIED";
+
+  const remarks = [txStatus?.message, txStatus?.remarks1, txStatus?.remarks2]
+    .find(val => typeof val === "string" && val.trim().length > 0)
+    ?.trim();
+
+  return { qrVerified, paymentSuccess, remarks };
+}
+
+function isStatusResponsePaid(res: unknown): boolean {
+  const unwrapped = res && typeof res === "object" && "data" in res
+    ? (res as { data: unknown }).data
+    : res;
+  if (!unwrapped || typeof unwrapped !== "object") {
+    return false;
+  }
+
+  const payload = unwrapped as Record<string, unknown>;
+  const paymentObj = payload.payment && typeof payload.payment === "object"
+    ? payload.payment as Record<string, unknown>
+    : undefined;
+  const status = String(
+    payload.status
+    ?? payload.paymentStatus
+    ?? paymentObj?.status
+    ?? paymentObj?.paymentStatus
+    ?? "",
+  ).trim().toLowerCase();
+
+  return paymentObj?.success === true
+    || paymentObj?.paymentSuccess === true
+    || payload.verified === true
+    || payload.paymentSuccess === true
+    || ["paid", "success", "succeeded", "approved", "completed"].includes(status);
+}
+
+async function checkPaymentStatusOnce(): Promise<boolean> {
+  if (!checkoutData.value?.checkoutCode) {
+    throw new Error("Missing payment details. Please close and try again.");
+  }
+
+  const statusEndpoint = paymentInfo.value?.statusCheckPath || API_ENDPOINTS.PAYMENT.FONEPAY_STATUS;
+  const res = await http.post(statusEndpoint, {
+    checkoutCode: checkoutData.value.checkoutCode,
+  });
+
+  return isStatusResponsePaid(res);
+}
 
 function handlePaymentSuccess() {
+  if (hasSettled) {
+    return;
+  }
+  hasSettled = true;
+  cleanupSession();
   emit("close");
   router.push({
     path: "/checkout/success",
@@ -67,28 +224,267 @@ function handlePaymentSuccess() {
   });
 }
 
-async function verifyPayment() {
-  isVerifying.value = true;
-  verifyError.value = null;
-
-  if (!checkoutData.value?.checkoutCode) {
-    verifyError.value = "Missing payment details. Please close and try again.";
-    isVerifying.value = false;
+async function verifyPaymentFromWebSocket(sessionId: number) {
+  if (hasSettled || isVerifying.value || sessionId !== activeSession) {
     return;
   }
 
-  const statusEndpoint = paymentInfo.value?.statusCheckPath || API_ENDPOINTS.PAYMENT.FONEPAY_STATUS;
+  isVerifying.value = true;
+  verifyError.value = null;
 
   try {
-    const res = (await http.post(statusEndpoint, {
-      checkoutCode: checkoutData.value.checkoutCode,
-    })) as any;
-    const payload = res?.data ?? res;
-    const isPaid = payload?.payment?.success === true
-      || payload?.verified === true
-      || String(payload?.status || "").toLowerCase() === "paid";
+    for (const delayMs of STATUS_RETRY_DELAYS_MS) {
+      if (sessionId !== activeSession || hasSettled) {
+        return;
+      }
+      if (delayMs > 0) {
+        await new Promise(resolve => setTimeout(resolve, delayMs));
+      }
+      if (sessionId !== activeSession || hasSettled) {
+        return;
+      }
 
-    if (isPaid) {
+      try {
+        const paid = await checkPaymentStatusOnce();
+        if (sessionId !== activeSession || hasSettled) {
+          return;
+        }
+        if (paid) {
+          handlePaymentSuccess();
+          return;
+        }
+      }
+      catch {
+        // Retry briefly in case backend callback is still settling
+      }
+    }
+
+    if (sessionId === activeSession && !hasSettled) {
+      showManualVerify.value = true;
+      verifyError.value = "Payment confirmation is still processing. Please click below to check again.";
+    }
+  }
+  finally {
+    if (sessionId === activeSession) {
+      isVerifying.value = false;
+    }
+  }
+}
+
+function scheduleReconnect(url: string, sessionId: number) {
+  if (sessionId !== activeSession || hasSettled || !props.isOpen) {
+    return;
+  }
+  if (reconnectAttempts >= MAX_WS_RECONNECTS) {
+    wsStatus.value = "disconnected";
+    showManualVerify.value = true;
+    return;
+  }
+
+  reconnectAttempts++;
+  wsStatus.value = "connecting";
+  const delay = 1500 * reconnectAttempts;
+  reconnectTimer = setTimeout(() => {
+    if (sessionId === activeSession && !hasSettled && props.isOpen) {
+      connectWebSocket(url, sessionId);
+    }
+  }, delay);
+}
+
+function connectWebSocket(url: string, sessionId: number) {
+  if (sessionId !== activeSession || hasSettled) {
+    return;
+  }
+
+  closeWebSocket();
+  if (reconnectTimer !== undefined) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = undefined;
+  }
+  wsStatus.value = "connecting";
+
+  try {
+    ws = new WebSocket(url);
+  }
+  catch {
+    wsStatus.value = "error";
+    showManualVerify.value = true;
+    return;
+  }
+
+  ws.onopen = () => {
+    if (sessionId !== activeSession) {
+      return;
+    }
+    reconnectAttempts = 0;
+    if (wsStatus.value !== "verified") {
+      wsStatus.value = "connected";
+    }
+  };
+
+  ws.onmessage = (event) => {
+    if (sessionId !== activeSession || hasSettled) {
+      return;
+    }
+
+    const parsed = parseWsMessage(event.data);
+    if (!parsed) {
+      return;
+    }
+
+    if (parsed.paymentSuccess === true) {
+      showCancelConfirm.value = false;
+      clearTimers();
+      closeWebSocket();
+      void verifyPaymentFromWebSocket(sessionId);
+      return;
+    }
+
+    if (parsed.paymentSuccess === false) {
+      showCancelConfirm.value = false;
+      clearTimers();
+      closeWebSocket();
+      wsStatus.value = "disconnected";
+      showManualVerify.value = true;
+      verifyError.value = parsed.remarks || "Payment was declined or cancelled. Please try again.";
+      return;
+    }
+
+    if (parsed.qrVerified) {
+      wsStatus.value = "verified";
+    }
+  };
+
+  ws.onerror = () => {
+    // Let onclose handle reconnect attempts before surfacing a disconnected state
+  };
+
+  ws.onclose = () => {
+    if (sessionId !== activeSession || hasSettled) {
+      return;
+    }
+    scheduleReconnect(url, sessionId);
+  };
+}
+
+async function initializeModal() {
+  cleanupSession();
+  resetState();
+
+  const sessionId = activeSession;
+  const qrCode = paymentInfo.value?.qrCode;
+  const wsUrl = paymentInfo.value?.merchantWebSocketUrl;
+
+  if (qrCode) {
+    try {
+      const dataUrl = await QRCode.toDataURL(qrCode, {
+        width: 280,
+        margin: 1,
+        color: { dark: "#1a1a1a", light: "#ffffff" },
+      });
+      if (sessionId === activeSession) {
+        qrCodeUrl.value = dataUrl;
+      }
+    }
+    catch {
+      if (sessionId === activeSession) {
+        verifyError.value = "Could not render the QR code. Please close and try again.";
+      }
+    }
+  }
+
+  longWaitTimer = setTimeout(() => {
+    if (sessionId === activeSession && !hasSettled) {
+      isLongWait.value = true;
+      showManualVerify.value = true;
+    }
+  }, LONG_WAIT_THRESHOLD_MS);
+
+  if (wsUrl) {
+    connectWebSocket(wsUrl, sessionId);
+  }
+  else {
+    wsStatus.value = "error";
+    showManualVerify.value = true;
+  }
+}
+
+async function handleVisibilityChange() {
+  if (
+    document.visibilityState !== "visible"
+    || !props.isOpen
+    || hasSettled
+    || isVerifying.value
+  ) {
+    return;
+  }
+
+  const sessionId = activeSession;
+  const wsUrl = paymentInfo.value?.merchantWebSocketUrl;
+
+  // Mobile browsers often suspend WebSockets while switching to a banking app;
+  // do a quick status check and reconnect if the socket dropped.
+  if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
+    try {
+      const paid = await checkPaymentStatusOnce();
+      if (sessionId === activeSession && paid) {
+        handlePaymentSuccess();
+        return;
+      }
+    }
+    catch {
+      // Ignore silent check errors and fall back to reconnecting WebSocket
+    }
+
+    if (sessionId === activeSession && !hasSettled && wsUrl) {
+      reconnectAttempts = 0;
+      connectWebSocket(wsUrl, sessionId);
+    }
+  }
+}
+
+watch(
+  () => [props.isOpen, paymentInfo.value?.qrCode, paymentInfo.value?.merchantWebSocketUrl] as const,
+  ([open]) => {
+    if (open) {
+      if (typeof document !== "undefined") {
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+      }
+      void initializeModal();
+    }
+    else {
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
+      }
+      cleanupSession();
+      resetState();
+    }
+  },
+  { immediate: true },
+);
+
+onBeforeUnmount(() => {
+  if (typeof document !== "undefined") {
+    document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }
+  cleanupSession();
+});
+
+async function verifyPayment() {
+  if (isVerifying.value || hasSettled) {
+    return;
+  }
+
+  const sessionId = activeSession;
+  isVerifying.value = true;
+  verifyError.value = null;
+
+  try {
+    const paid = await checkPaymentStatusOnce();
+    if (sessionId !== activeSession || hasSettled) {
+      return;
+    }
+    if (paid) {
       handlePaymentSuccess();
     }
     else {
@@ -96,18 +492,35 @@ async function verifyPayment() {
     }
   }
   catch (err: unknown) {
+    if (sessionId !== activeSession || hasSettled) {
+      return;
+    }
     verifyError.value = getApiErrorMessage(
       err,
       "Could not verify payment. Please try again.",
     );
   }
   finally {
-    isVerifying.value = false;
+    if (sessionId === activeSession) {
+      isVerifying.value = false;
+    }
   }
 }
 
-function close() {
-  verifyError.value = null;
+function requestClose() {
+  if (hasSettled || isVerifying.value) {
+    return;
+  }
+  showCancelConfirm.value = true;
+}
+
+function cancelCloseRequest() {
+  showCancelConfirm.value = false;
+}
+
+function confirmClose() {
+  cleanupSession();
+  resetState();
   emit("close");
 }
 </script>
@@ -117,39 +530,79 @@ function close() {
     title=""
     :open="isOpen"
     :modal-width="500"
-    :dismissible="true"
-    @close="close"
+    :dismissible="false"
+    :show-close="!showCancelConfirm && !isVerifying"
+    @close="requestClose"
   >
     <div class="fp-modal">
-      <div class="fp-header">
-        <div class="fp-logo-box">
-          <img
-            :src="logoSrc"
-            alt="Fonepay"
-            class="fp-logo"
+      <div
+        v-if="showCancelConfirm"
+        class="fp-confirm-view"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="fp-confirm-title"
+      >
+        <div class="fp-confirm-icon">
+          <UIcon name="i-lucide-alert-triangle" class="w-6 h-6 text-[#a08860]" />
+        </div>
+        <h3 id="fp-confirm-title" class="fp-confirm-title">
+          Cancel Fonepay Payment?
+        </h3>
+        <p class="fp-confirm-desc">
+          <template v-if="wsStatus === 'verified'">
+            Your QR code was already scanned. If you completed the payment in your banking app, stay on this screen while we confirm it.
+          </template>
+          <template v-else>
+            If you have already paid in your Fonepay or mobile banking app, stay on this screen so we can confirm your payment.
+          </template>
+        </p>
+        <div class="fp-confirm-actions">
+          <base-button
+            class="fp-verify-btn"
+            @click="cancelCloseRequest"
           >
-        </div>
-        <div>
-          <h2 class="fp-title">
-            Scan &amp; Pay
-          </h2>
-          <p class="fp-subtitle">
-            Secure payment via Fonepay
-          </p>
+            Continue Waiting
+          </base-button>
+          <base-button
+            variant="outline"
+            class="w-full justify-center"
+            @click="confirmClose"
+          >
+            Yes, Cancel Payment
+          </base-button>
         </div>
       </div>
 
-      <p class="text-sm text-muted-foreground mb-4 text-center px-4">
-        Open your mobile banking or Fonepay app and scan the QR code below
-        to complete your payment.
-      </p>
+      <template v-else>
+        <div class="fp-header">
+          <div class="fp-logo-box">
+            <img
+              :src="logoSrc"
+              alt="Fonepay"
+              class="fp-logo"
+            >
+          </div>
+          <div>
+            <h2 class="fp-title">
+              Scan &amp; Pay
+            </h2>
+            <p class="fp-subtitle">
+              Secure payment via Fonepay
+            </p>
+          </div>
+        </div>
 
-      <div v-if="checkoutData" class="fp-amount-row">
-        <!-- <span class="fp-amount-label">Amount</span> -->
-        <span class="fp-amount-value">Rs. {{ checkoutData.amount }}</span>
-      </div>
+        <p class="text-sm text-muted-foreground mb-4 text-center px-4">
+          Open your mobile banking or Fonepay app and scan the QR code below
+          to complete your payment.
+        </p>
 
-      <!-- <div class="fp-steps">
+        <div v-if="checkoutData" class="fp-amount-row">
+          <!-- <span class="fp-amount-label">Amount</span> -->
+          <span class="fp-amount-value">Rs. {{ checkoutData.amount }}</span>
+        </div>
+
+        <!-- <div class="fp-steps">
         <div v-for="(step, i) in steps" :key="i" class="fp-step">
           <div class="fp-step-icon">
             <UIcon :name="step.icon" class="w-3.5 h-3.5" />
@@ -159,26 +612,26 @@ function close() {
         </div>
       </div> -->
 
-      <div class="fp-body">
-        <div class="fp-qr-frame">
-          <span class="fp-corner fp-tl" />
-          <span class="fp-corner fp-tr" />
-          <span class="fp-corner fp-bl" />
-          <span class="fp-corner fp-br" />
+        <div class="fp-body">
+          <div class="fp-qr-frame">
+            <span class="fp-corner fp-tl" />
+            <span class="fp-corner fp-tr" />
+            <span class="fp-corner fp-bl" />
+            <span class="fp-corner fp-br" />
 
-          <img
-            v-if="qrCodeUrl"
-            :src="qrCodeUrl"
-            alt="Fonepay QR Code"
-            class="fp-qr-img"
-          >
-          <div v-else class="fp-qr-loading">
-            <UIcon name="i-lucide-loader-2" class="w-7 h-7 animate-spin" />
-            <span>Generating QR…</span>
+            <img
+              v-if="qrCodeUrl"
+              :src="qrCodeUrl"
+              alt="Fonepay QR Code"
+              class="fp-qr-img"
+            >
+            <div v-else class="fp-qr-loading">
+              <UIcon name="i-lucide-loader-2" class="w-7 h-7 animate-spin" />
+              <span>Generating QR…</span>
+            </div>
           </div>
-        </div>
 
-        <!-- <p class="fp-hint">
+          <!-- <p class="fp-hint">
           <UIcon name="i-lucide-info" class="w-3.5 h-3.5 shrink-0 mt-px" />
           Open Fonepay or your mobile banking app, tap <strong>Scan QR</strong>, and complete the payment.
         </p>
@@ -191,36 +644,71 @@ function close() {
           Once you've paid in the app, click the button below to confirm your payment.
         </p> -->
 
-        <div v-if="verifyError" class="fp-error">
-          <UIcon name="i-lucide-alert-circle" class="w-4 h-4 shrink-0" />
-          <span>{{ verifyError }}</span>
-        </div>
-
-        <base-button
-          id="fonepay-verify-btn"
-          class="fp-verify-btn"
-          :disabled="isVerifying"
-          @click="verifyPayment"
-        >
-          <span class="fp-btn-inner">
+          <div class="fp-status" aria-live="polite">
             <UIcon
-              :name="isVerifying ? 'i-lucide-loader-2' : 'i-lucide-check-circle'"
-              class="w-4 h-4"
-              :class="{ 'animate-spin': isVerifying }"
+              v-if="isVerifying"
+              name="i-lucide-loader-2"
+              class="w-3.5 h-3.5 animate-spin text-[#a08860] shrink-0"
             />
-            {{ isVerifying ? "Verifying Payment…" : "I've Completed Payment" }}
-          </span>
-        </base-button>
+            <span v-else class="fp-status-dot-wrap">
+              <span
+                v-if="wsStatus === 'connected' || wsStatus === 'verified'"
+                class="fp-status-ping"
+                :class="wsStatus === 'verified' ? 'bg-[#a08860]' : 'bg-emerald-400'"
+              />
+              <span
+                class="fp-status-dot"
+                :class="{
+                  'bg-emerald-500': wsStatus === 'connected',
+                  'bg-[#a08860]': wsStatus === 'verified',
+                  'bg-amber-500': wsStatus === 'connecting' || wsStatus === 'idle',
+                  'bg-red-500': wsStatus === 'error' || wsStatus === 'disconnected',
+                }"
+              />
+            </span>
+            <span class="fp-status-text">{{ statusIndicatorText }}</span>
+          </div>
 
-        <button class="fp-cancel" @click="close">
-          Cancel &amp; choose another payment method
-        </button>
+          <div v-if="verifyError" class="fp-error">
+            <UIcon name="i-lucide-alert-circle" class="w-4 h-4 shrink-0" />
+            <span>{{ verifyError }}</span>
+          </div>
+
+          <div
+            v-if="showManualVerify || verifyError"
+            class="fp-fallback"
+          >
+            <p v-if="isLongWait && !verifyError" class="fp-long-wait-hint">
+              Taking longer than expected? If you've already paid, click below to check your status.
+            </p>
+
+            <base-button
+              id="fonepay-verify-btn"
+              class="fp-verify-btn"
+              :disabled="isVerifying"
+              @click="verifyPayment"
+            >
+              <span class="fp-btn-inner">
+                <UIcon
+                  :name="isVerifying ? 'i-lucide-loader-2' : 'i-lucide-check-circle'"
+                  class="w-4 h-4"
+                  :class="{ 'animate-spin': isVerifying }"
+                />
+                {{ isVerifying ? "Verifying Payment…" : "I've Completed Payment" }}
+              </span>
+            </base-button>
+          </div>
+
+          <button class="fp-cancel" @click="requestClose">
+            Cancel &amp; choose another payment method
+          </button>
 
         <!-- <div class="fp-security">
           <UIcon name="i-lucide-shield-check" class="w-3.5 h-3.5" />
           <span>256-bit SSL encrypted &amp; secured by Fonepay</span>
         </div> -->
-      </div>
+        </div>
+      </template>
     </div>
   </base-modal>
 </template>
@@ -351,7 +839,65 @@ function close() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2rem;
+  gap: 1.35rem;
+}
+
+.fp-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--color-muted-foreground);
+  text-align: center;
+}
+
+.fp-status-dot-wrap {
+  position: relative;
+  display: inline-flex;
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+
+.fp-status-ping {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  opacity: 0.75;
+  animation: fp-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.fp-status-dot {
+  position: relative;
+  display: inline-flex;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+}
+
+@keyframes fp-ping {
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.fp-fallback {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fp-long-wait-hint {
+  font-size: 0.72rem;
+  color: var(--color-muted-foreground);
+  text-align: center;
+  line-height: 1.5;
+  margin: 0;
 }
 
 .fp-qr-frame {
@@ -538,5 +1084,48 @@ function close() {
   font-size: 0.65rem;
   color: var(--color-muted-foreground);
   opacity: 0.6;
+}
+
+.fp-confirm-view {
+  padding: 2rem 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+}
+
+.fp-confirm-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  background: rgba(160, 136, 96, 0.12);
+  border: 1px solid rgba(160, 136, 96, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fp-confirm-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--color-foreground);
+}
+
+.fp-confirm-desc {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--color-muted-foreground);
+  max-width: 340px;
+  margin: 0;
+}
+
+.fp-confirm-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
 }
 </style>
