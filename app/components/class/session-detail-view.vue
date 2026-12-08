@@ -304,7 +304,7 @@ async function handleAddToWaitlist() {
                 Occupancy
               </span>
               <span class="text-primary text-xs">
-                {{ session.remainingSpots }} spots left
+                {{ session.remainingSpots }} spot{{ session.remainingSpots !== 1 ? 's' : '' }} left
               </span>
             </div>
             <UProgress

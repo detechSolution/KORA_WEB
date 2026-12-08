@@ -319,7 +319,7 @@ async function handleResetPassword(): Promise<void> {
                 Check your email
               </h1>
               <p class="text-sm text-secondary-400 mb-8 max-w-sm">
-                We've sent a 6-digit code to your email<br>
+                We've sent a 6-character code to your email<br>
                 <span class="text-white font-medium mt-1 block">{{
                   submittedEmail
                 }}</span>

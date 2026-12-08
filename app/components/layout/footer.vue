@@ -30,6 +30,7 @@ const navColumns = [
       { label: "KORA ETIQUETTE", to: "/etiquette" },
       { label: "CSR", to: "/csr" },
       { label: "TERMS & POLICY", to: "/policy" },
+      { label: "MEDICAL WAIVER", to: "/waiver" },
     ],
   },
 ];
