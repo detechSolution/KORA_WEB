@@ -80,7 +80,6 @@ const subtotal = computed(() => {
 
 const step = ref(1);
 // const inputPromoCode = ref("");
-const isWaiverOpen = ref(false);
 const paymentMethod = ref<PaymentProvider | null>(null);
 const isRemoveItemModalOpen = ref(false);
 const selectedItemId = ref<string | "">("");
@@ -155,10 +154,6 @@ function handleRemoveItem() {
 
 function goBack() {
   step.value = 1;
-}
-
-function openWaiver() {
-  isWaiverOpen.value = true;
 }
 
 async function handlePayNowClick() {
@@ -701,13 +696,15 @@ onUnmounted(() => {
                 Terms & Policy
               </NuxtLink>
               and the
-              <button
-                type="button"
-                class="font-semibold text-primary-700 underline underline-offset-2 hover:text-primary cursor-pointer"
-                @click.stop.prevent="openWaiver"
+              <NuxtLink
+                to="/waiver"
+                target="_blank"
+                rel="noopener"
+                class="font-semibold text-primary-700 underline underline-offset-2 hover:text-primary"
+                @click.stop
               >
-                Medical & Liability Waiver
-              </button>.
+                Medical &amp; Liability Waiver
+              </NuxtLink>.
             </p>
           </div>
 
@@ -790,11 +787,6 @@ onUnmounted(() => {
       @close="isCybersourceModalOpen = false"
       @paid="handleCybersourcePaid"
       @declined="handleCybersourceDeclined"
-    />
-    <MembershipWaiverModal
-      :is-open="isWaiverOpen"
-      :show-agree-button="false"
-      @close="isWaiverOpen = false"
     />
     <MembershipUnfreezeModal
       :is-open="isUnfreezeModalOpen"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 
 const props = defineProps({
   modelValue: {
@@ -20,16 +20,6 @@ const accepted = computed({
   get: () => props.modelValue,
   set: (value: boolean) => emit("update:modelValue", value),
 });
-
-const isWaiverOpen = ref(false);
-
-function openWaiver() {
-  isWaiverOpen.value = true;
-}
-
-function handleAgree() {
-  accepted.value = true;
-}
 </script>
 
 <template>
@@ -60,13 +50,15 @@ function handleAgree() {
               Terms & Policy
             </NuxtLink>
             and the
-            <button
-              type="button"
-              class="font-semibold text-primary-700 underline underline-offset-2 hover:text-primary cursor-pointer"
-              @click.stop.prevent="openWaiver"
+            <NuxtLink
+              to="/waiver"
+              target="_blank"
+              rel="noopener"
+              class="font-semibold text-primary-700 underline underline-offset-2 hover:text-primary"
+              @click.stop
             >
-              Medical & Liability Waiver
-            </button>.
+              Medical &amp; Liability Waiver
+            </NuxtLink>.
           </span>
         </template>
       </UCheckbox>
@@ -78,11 +70,5 @@ function handleAgree() {
         Please read and accept the waiver to continue.
       </p>
     </div>
-
-    <MembershipWaiverModal
-      :is-open="isWaiverOpen"
-      @close="isWaiverOpen = false"
-      @agree="handleAgree"
-    />
   </div>
 </template>
