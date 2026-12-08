@@ -792,6 +792,7 @@ onUnmounted(() => {
       :is-open="isUnfreezeModalOpen"
       :starts-on="freeze?.startsOn"
       :ends-on="freeze?.endsOn"
+      :requires-payment="totalPrice > 0"
       @accept="acceptFreezeRelease"
       @cancel="cancelFreezeRelease"
     />
