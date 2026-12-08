@@ -401,7 +401,7 @@ onMounted(async () => {
             </p>
 
             <p class="text-xs text-muted-foreground mt-2 capitalize">
-              Per {{ getFrequencyLabel(tier.selectedOption.frequency) }}
+              Per {{ getFrequencyLabel(tier.selectedOption.frequency) === 'custom' ? '100 Days' : getFrequencyLabel(tier.selectedOption.frequency) }}
             </p>
           </div>
 
