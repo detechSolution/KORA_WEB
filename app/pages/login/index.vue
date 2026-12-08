@@ -504,7 +504,7 @@ function goBackToLogin(): void {
               Verify Your Email
             </h1>
             <p class="text-sm text-secondary-400 mb-8 max-w-sm">
-              Your email is not verified yet. We've sent a 6-digit verification code to<br>
+              Your email is not verified yet. We've sent a 6-character verification code to<br>
               <span class="text-white font-medium mt-1 block">{{ submittedEmail }}</span>
             </p>
           </div>
