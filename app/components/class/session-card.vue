@@ -98,7 +98,7 @@ function viewDetail() {
         </span>
         <span class="flex items-center gap-1.5">
           <UIcon name="i-lucide-users" class="w-3.5 h-3.5 text-primary/60" />
-          {{ session.remainingSpots }} spots left
+          {{ session.remainingSpots }} spot{{ session.remainingSpots !== 1 ? 's' : '' }} left
         </span>
         <span v-if="displayLocation" class="flex items-center gap-1.5">
           <UIcon name="i-lucide-map-pin" class="w-3.5 h-3.5 text-primary/60" />

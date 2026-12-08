@@ -464,7 +464,7 @@ onMounted(() => {
                                   name="i-lucide-users"
                                   class="w-3.5 h-3.5"
                                 />
-                                {{ event.spotsLeft }} spots left
+                                {{ event.spotsLeft }} spot{{ event.spotsLeft !== 1 ? 's' : '' }} left
                               </div>
                               <div class="text-foreground font-serif text-xs">
                                 {{ event.price }}

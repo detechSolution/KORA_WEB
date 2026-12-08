@@ -415,7 +415,7 @@ onMounted(async () => {
             <div class="flex items-center gap-2">
               <UIcon name="i-lucide-users" class="w-3.5 h-3.5 opacity-50" />
 
-              <span> {{ session.remainingSpots }} spots left </span>
+              <span> {{ session.remainingSpots }} spot{{ session.remainingSpots !== 1 ? 's' : '' }} left </span>
             </div>
 
             <span class="text-foreground font-serif text-xs">
