@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
+import useScreen from "~/composables/use-screen";
 
 defineProps({
   videoUrl: {
@@ -10,6 +11,7 @@ defineProps({
 });
 
 const isLoaded = ref(false);
+const { isMobile } = useScreen();
 
 onMounted(() => {
   // Trigger the elegant fade-in entrance animation
@@ -64,7 +66,7 @@ onMounted(() => {
       class="absolute inset-0 w-full h-full transition-all duration-[2000ms] ease-out-quad"
       :class="isLoaded ? 'opacity-100' : 'opacity-0'"
     >
-      <video
+      <!-- <video
         v-if="videoUrl"
         class="absolute inset-0 w-full h-full object-cover pointer-events-none"
         :src="videoUrl"
@@ -78,6 +80,12 @@ onMounted(() => {
       <img
         v-else
         :src="IMAGES.HOME_HERO"
+        alt="Kora Spa Rituals"
+        class="absolute inset-0 w-full h-full object-cover object-[center_65%] transition-all duration-[8000ms] ease-out-quad"
+        :class="isLoaded ? 'scale-100' : 'scale-110'"
+      > -->
+      <img
+        :src="isMobile ? IMAGES.HOME_HERO_MOBILE : IMAGES.HOME_HERO_DESKTOP"
         alt="Kora Spa Rituals"
         class="absolute inset-0 w-full h-full object-cover object-[center_65%] transition-all duration-[8000ms] ease-out-quad"
         :class="isLoaded ? 'scale-100' : 'scale-110'"
