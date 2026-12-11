@@ -31,7 +31,7 @@ onMounted(() => {
       "
     >
       <span
-        class="text-[10px] md:text-sm font-medium tracking-[0.6em] text-white/90 uppercase mb-4 md:mb-6"
+        class="text-[10px] md:text-sm font-medium tracking-[0.3em] sm:tracking-[0.6em] text-white/90 uppercase mb-4 md:mb-6"
       >
         Kora: A Frictionless Sanctuary
       </span>
