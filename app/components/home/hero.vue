@@ -85,7 +85,7 @@ onMounted(() => {
       <img
         :src="IMAGES.HOME_HERO_DESKTOP"
         alt="Kora Spa Rituals"
-        class="absolute inset-0 w-full h-full object-contain sm:object-cover object-[center_35%] sm:object-[center_bottom] transition-all duration-[8000ms] ease-out-quad"
+        class="absolute inset-0 w-full h-full object-contain sm:object-cover object-[center_30%] sm:object-[center_bottom] transition-all duration-[8000ms] ease-out-quad"
         :class="isLoaded ? 'scale-100' : 'scale-110'"
       />
     </div>
