@@ -100,7 +100,7 @@ async function handleVerify(): Promise<void> {
     loading.value = true;
     apiError.value = null;
     await authStore.verifyEmail({ code: verifyFormState.code });
-    showSuccess({ message: "Email verified successfully. Welcome to Kora!" });
+    showSuccess({ message: "Email verified successfully. Welcome to KORA!" });
     const redirect = (route.query.redirect as string) || "/";
     router.push(redirect);
   }

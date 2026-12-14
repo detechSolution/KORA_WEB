@@ -259,7 +259,7 @@ async function handleVerifyEmail(): Promise<void> {
     loading.value = true;
     verifyApiError.value = null;
     await authStore.verifyEmail({ code: verifyFormState.code });
-    showSuccess({ message: "Email verified successfully. Welcome to Kora!" });
+    showSuccess({ message: "Email verified successfully. Welcome to KORA!" });
     router.push({ name: "index" });
   }
   catch (error: unknown) {

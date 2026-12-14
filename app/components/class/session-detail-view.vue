@@ -270,7 +270,7 @@ async function handleAddToWaitlist() {
                   {{ formatTime(session.endTime) }}
                 </p>
               </div>
-              <div class="border border-border/60 bg-card/40 px-4 py-4">
+              <div v-if="session.instructor" class="border border-border/60 bg-card/40 px-4 py-4">
                 <UIcon
                   name="i-lucide-user"
                   class="mt-0.5 h-3.5 w-3.5 text-primary"

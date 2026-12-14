@@ -414,7 +414,7 @@ onUnmounted(() => {
                         class="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground"
                       >
                         <UIcon name="i-lucide-calendar" class="w-3 h-3" />
-                        <span>{{ item.bookingDate }}</span>
+                        <span>{{ formatDate(item.bookingDate) }}</span>
                         <span
                           v-if="item.itemType === 'membership' && item.validTo"
                         >– {{ item.validTo }}</span>
@@ -608,7 +608,7 @@ onUnmounted(() => {
                 <div
                   class="text-sm text-secondary dark:text-white font-normal flex justify-between"
                 >
-                  <h2>Items Count ({{ totalItems }} items)</h2>
+                  <h2>Items Count ({{ totalItems }} item{{ totalItems > 1 ? 's' : '' }})</h2>
                   <p>Rs. {{ formatPrice(subtotal) }}</p>
                 </div>
                 <!-- <div
