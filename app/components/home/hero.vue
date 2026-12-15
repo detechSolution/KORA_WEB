@@ -31,14 +31,14 @@ onMounted(() => {
       "
     >
       <span
-        class="text-[10px] md:text-sm font-medium tracking-[0.6em] text-white/90 uppercase mb-4 md:mb-6"
+        class="text-[10px] md:text-sm font-medium tracking-[0.3em] sm:tracking-[0.6em] text-white/90 uppercase mb-4 md:mb-6"
       >
         Kora: A Frictionless Sanctuary
       </span>
       <h2
         class="text-4xl md:text-5xl lg:text-6xl font-serif font-semibold text-white max-w-4xl mb-7 md:mb-9 italic"
       >
-        Where Movement, Recovery And<br class="hidden md:block">
+        Where Movement, Recovery And<br class="hidden md:block" />
         Community Meet
       </h2>
 
@@ -64,7 +64,7 @@ onMounted(() => {
       class="absolute inset-0 w-full h-full transition-all duration-[2000ms] ease-out-quad"
       :class="isLoaded ? 'opacity-100' : 'opacity-0'"
     >
-      <video
+      <!-- <video
         v-if="videoUrl"
         class="absolute inset-0 w-full h-full object-cover pointer-events-none"
         :src="videoUrl"
@@ -81,7 +81,13 @@ onMounted(() => {
         alt="Kora Spa Rituals"
         class="absolute inset-0 w-full h-full object-cover object-[center_65%] transition-all duration-[8000ms] ease-out-quad"
         :class="isLoaded ? 'scale-100' : 'scale-110'"
-      >
+      > -->
+      <img
+        :src="IMAGES.HOME_HERO_DESKTOP"
+        alt="Kora Spa Rituals"
+        class="absolute inset-0 w-full h-full object-contain sm:object-cover object-[center_30%] sm:object-[center_bottom] transition-all duration-[8000ms] ease-out-quad"
+        :class="isLoaded ? 'scale-100' : 'scale-110'"
+      />
     </div>
 
     <!-- Luxury Dark Overlay Layer 1: Top-to-Bottom Linear Gradient (Header Legibility) -->

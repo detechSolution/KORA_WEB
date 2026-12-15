@@ -17,6 +17,8 @@ export const IMAGES = {
 
   // HOME SECTION
   HOME_HERO: "/images/hero/home_hero.webp",
+  HOME_HERO_MOBILE: "/images/hero/kora_hero_mobile.webp",
+  HOME_HERO_DESKTOP: "/images/hero/kora_hero_desktop.webp",
 
   // EXPERIENCE SECTION
   EXPERIENCE_MAIN: "/images/hero/experience_main.webp",
