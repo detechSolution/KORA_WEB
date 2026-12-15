@@ -28,21 +28,18 @@ const executiveBenefits = [
 
 const dayPassBundles = [
   {
-    tier: "Tier 1: Starter",
-    pack: "10-Pack",
-    validity: "10 day passes · 30-day validity",
+    tier: "Tier 1: Starter 10-Pack",
+    validity: "10 Day Passes · 30-day window",
     interest: "Day-Pass Bundle (10-pack)",
   },
   {
-    tier: "Tier 2: Executive",
-    pack: "20-Pack",
-    validity: "20 day passes · 60-day validity",
+    tier: "Tier 2: Executive 20-Pack",
+    validity: "20 Day Passes · 60-day window",
     interest: "Day-Pass Bundle (20-pack)",
   },
   {
-    tier: "Tier 3: Enterprise",
-    pack: "50-Pack",
-    validity: "50 day passes · 90-day validity",
+    tier: "Tier 3: Enterprise 50-Pack",
+    validity: "50 Day Passes · 90-day window",
     interest: "Day-Pass Bundle (50-pack)",
   },
 ];
@@ -185,7 +182,7 @@ function openInquiry(interest = "") {
             Day-Pass Bundles
           </h2>
           <p class="mt-4 text-sm leading-7 text-muted-foreground md:text-base">
-            Ideal for visiting delegations, executive rewards, or distributed teams requiring flexible sanctuary access without annual lock-ins. Day passes are not redeemable for special events or workshops.
+            Ideal for visiting delegations, executive rewards, or distributed teams requiring flexible sanctuary access without annual lock-ins. (Not redeemable for special events or workshops).
           </p>
         </div>
 
@@ -197,19 +194,13 @@ function openInquiry(interest = "") {
                   Bundle tier
                 </th>
                 <th class="px-4 py-4 font-semibold">
-                  Volume & validity
+                  Allocation & window
                 </th>
                 <th class="px-4 py-4 font-semibold">
-                  Classes & gym
+                  Sanctuary access
                 </th>
                 <th class="px-4 py-4 font-semibold">
-                  Cafe NORI
-                </th>
-                <th class="px-4 py-4 font-semibold">
-                  Nuad Thai Spa
-                </th>
-                <th class="px-4 py-4 font-semibold">
-                  Salon
+                  Partner privileges
                 </th>
                 <th class="px-4 py-4 font-semibold">
                   Action
@@ -217,24 +208,18 @@ function openInquiry(interest = "") {
               </tr>
             </thead>
             <tbody class="divide-y divide-border bg-background/80">
-              <tr v-for="bundle in dayPassBundles" :key="bundle.pack">
+              <tr v-for="bundle in dayPassBundles" :key="bundle.tier">
                 <td class="px-4 py-5 font-semibold">
-                  {{ bundle.tier }}<span class="mt-1 block font-normal text-muted-foreground">{{ bundle.pack }}</span>
+                  {{ bundle.tier }}
                 </td>
                 <td class="px-4 py-5 text-muted-foreground">
                   {{ bundle.validity }}
                 </td>
                 <td class="px-4 py-5 text-muted-foreground">
-                  Unlimited classes & recovery area
+                  Full access to daily classes, movement floors & thermal recovery suite
                 </td>
                 <td class="px-4 py-5">
-                  10% Off
-                </td>
-                <td class="px-4 py-5">
-                  10% Off
-                </td>
-                <td class="px-4 py-5">
-                  10% Off
+                  10% privilege across Cafe, Spa & Salon
                 </td>
                 <td class="px-4 py-5">
                   <base-button size="sm" @click="openInquiry(bundle.interest)">
