@@ -48,7 +48,7 @@ useSeoMeta({
       class="w-full lg:min-h-[85vh] grid grid-cols-1 lg:grid-cols-2 gap-0 bg-background dark:bg-secondary-900"
     >
       <div
-        class="w-full h-[32vh] sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1"
+        class="w-full aspect-[4/5] sm:aspect-auto sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1"
       >
         <img
           :src="IMAGES.NUTRITION_FOOD"
@@ -154,7 +154,7 @@ useSeoMeta({
         </div>
       </div>
       <div
-        class="w-full h-[32vh] sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1 lg:order-2"
+        class="w-full aspect-[4/5] sm:aspect-auto sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1 lg:order-2"
       >
         <img
           :src="IMAGES.NUTRITION_PHILOSOPHY"
@@ -171,7 +171,7 @@ useSeoMeta({
       class="w-full lg:min-h-[85vh] grid grid-cols-1 lg:grid-cols-2 gap-0 bg-background dark:bg-secondary-900"
     >
       <div
-        class="w-full h-[32vh] sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1"
+        class="w-full aspect-[4/5] sm:aspect-auto sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1"
       >
         <img
           :src="IMAGES.NUTRITION_CAFE"
@@ -247,7 +247,7 @@ useSeoMeta({
         </div>
       </div>
       <div
-        class="w-full h-[32vh] sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1 lg:order-2"
+        class="w-full aspect-[4/5] sm:aspect-auto sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1 lg:order-2"
       >
         <img
           :src="IMAGES.NUTRITION_FUNCTIONAL"

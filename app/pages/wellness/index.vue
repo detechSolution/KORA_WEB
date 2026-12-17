@@ -64,7 +64,7 @@ useSeoMeta({
       class="w-full lg:min-h-[85vh] grid grid-cols-1 lg:grid-cols-2 gap-0 bg-background dark:bg-secondary-900"
     >
       <div
-        class="w-full h-[32vh] sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1"
+        class="w-full aspect-[4/5] sm:aspect-auto sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1"
       >
         <img
           :src="IMAGES.WELLNESS_CLASS"
@@ -226,7 +226,7 @@ useSeoMeta({
         </div>
       </div>
       <div
-        class="w-full h-[32vh] sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1 lg:order-2"
+        class="w-full aspect-[4/5] sm:aspect-auto sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1 lg:order-2"
       >
         <img
           :src="IMAGES.EXPERIENCE_STEAM"
@@ -244,7 +244,7 @@ useSeoMeta({
       class="w-full lg:min-h-[85vh] grid grid-cols-1 lg:grid-cols-2 gap-0 bg-background dark:bg-secondary-900"
     >
       <div
-        class="w-full h-[32vh] sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1"
+        class="w-full aspect-[4/5] sm:aspect-auto sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1"
       >
         <img
           :src="IMAGES.WELLNESS_SPA"
@@ -388,12 +388,12 @@ useSeoMeta({
         </div>
       </div>
       <div
-        class="w-full h-[32vh] sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1 lg:order-2"
+        class="w-full aspect-[4/5] sm:aspect-auto sm:h-[40vh] md:h-[46vh] lg:min-h-[85vh] lg:h-auto relative overflow-hidden group order-1 lg:order-2"
       >
         <img
           :src="IMAGES.WELLNESS_DERMAL"
           alt="Dermal Artistry"
-          class="w-full h-full object-cover transition-transform duration-[6000ms] ease-out-quad group-hover:scale-105"
+          class="w-full h-full object-cover object-top transition-transform duration-[6000ms] ease-out-quad group-hover:scale-105"
         >
         <div
           class="absolute inset-0 ring-1 ring-inset ring-black/5 dark:ring-white/5 pointer-events-none"

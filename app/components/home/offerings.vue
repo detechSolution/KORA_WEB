@@ -14,12 +14,12 @@ const router = useRouter();
     >
       <!-- Left Column: Large Image -->
       <div
-        class="w-full h-[32vh] sm:h-[40vh] md:h-[46vh] lg:h-full relative overflow-hidden group"
+        class="w-full aspect-[4/5] sm:aspect-auto sm:h-[40vh] md:h-[46vh] lg:h-full relative overflow-hidden group"
       >
         <img
           :src="IMAGES.OFFERINGS_MEMBERSHIP"
           alt="Metamorphosis crafted for you"
-          class="w-full h-full object-cover object-[center_68%] transition-transform duration-[6000ms] ease-out-quad group-hover:scale-105"
+          class="w-full h-full object-cover object-top sm:object-[center_68%] transition-transform duration-[6000ms] ease-out-quad group-hover:scale-105"
         >
         <div
           class="absolute inset-0 ring-1 ring-inset ring-black/5 dark:ring-white/5 pointer-events-none"
@@ -95,7 +95,7 @@ const router = useRouter();
 
       <!-- Right Column: Large Image -->
       <div
-        class="w-full h-[32vh] sm:h-[40vh] md:h-[46vh] lg:h-full relative overflow-hidden group order-1 lg:order-2"
+        class="w-full aspect-[4/5] sm:aspect-auto sm:h-[40vh] md:h-[46vh] lg:h-full relative overflow-hidden group order-1 lg:order-2"
       >
         <img
           :src="IMAGES.OFFERINGS_SESSIONS"

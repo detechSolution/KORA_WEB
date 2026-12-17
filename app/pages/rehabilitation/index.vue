@@ -90,7 +90,7 @@ useSeoMeta({
       class="w-full lg:h-[85vh] grid grid-cols-1 lg:grid-cols-2 gap-0 overflow-hidden bg-background dark:bg-secondary-900 scroll-mt-24"
     >
       <div
-        class="w-full h-[32vh] sm:h-[40vh] md:h-[46vh] lg:h-full relative overflow-hidden group order-1"
+        class="w-full aspect-[4/5] sm:aspect-auto sm:h-[40vh] md:h-[46vh] lg:h-full relative overflow-hidden group order-1"
       >
         <img
           :src="IMAGES.REHAB_MOVEMENT"
@@ -167,12 +167,12 @@ useSeoMeta({
       </div>
 
       <div
-        class="w-full h-[32vh] sm:h-[40vh] md:h-[46vh] lg:h-full relative overflow-hidden group order-1 lg:order-2"
+        class="w-full aspect-[4/5] sm:aspect-auto sm:h-[40vh] md:h-[46vh] lg:h-full relative overflow-hidden group order-1 lg:order-2"
       >
         <img
           :src="IMAGES.REHAB_GYM"
           alt="Clinical physical therapy at KORA"
-          class="w-full h-full object-cover transition-transform duration-[6000ms] ease-out-quad group-hover:scale-105"
+          class="w-full h-full object-cover object-top transition-transform duration-[6000ms] ease-out-quad group-hover:scale-105"
         >
         <div
           class="absolute inset-0 ring-1 ring-inset ring-black/5 dark:ring-white/5 pointer-events-none"
@@ -185,7 +185,7 @@ useSeoMeta({
       class="w-full lg:h-[85vh] grid grid-cols-1 lg:grid-cols-2 gap-0 overflow-hidden bg-background dark:bg-secondary-900"
     >
       <div
-        class="w-full h-[32vh] sm:h-[40vh] md:h-[46vh] lg:h-full relative overflow-hidden group order-1"
+        class="w-full aspect-[4/5] sm:aspect-auto sm:h-[40vh] md:h-[46vh] lg:h-full relative overflow-hidden group order-1"
       >
         <img
           :src="IMAGES.REHAB_MEDITATE"
@@ -237,7 +237,7 @@ useSeoMeta({
         </p>
       </div>
 
-      <div class="overflow-x-auto border border-border">
+      <div class="hidden md:block overflow-x-auto border border-border">
         <table class="w-full border-collapse">
           <thead>
             <tr class="border-b border-border">
@@ -285,6 +285,29 @@ useSeoMeta({
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="md:hidden space-y-4">
+        <article
+          v-for="service in clinicalServices"
+          :key="service.tier"
+          class="border border-border bg-card/40 dark:bg-secondary-800/30 p-5"
+        >
+          <div class="flex items-start justify-between gap-4 pb-4 border-b border-border">
+            <h3 class="font-serif text-lg leading-snug text-foreground">
+              {{ service.tier }}
+            </h3>
+            <p class="shrink-0 text-sm font-medium text-foreground whitespace-nowrap">
+              {{ service.fee }}
+            </p>
+          </div>
+          <p class="pt-4 text-sm font-light leading-relaxed text-secondary-700 dark:text-secondary-400">
+            {{ service.description }}
+          </p>
+          <p class="mt-4 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+            Focus area &amp; description
+          </p>
+        </article>
       </div>
 
       <p
