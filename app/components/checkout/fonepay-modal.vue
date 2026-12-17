@@ -46,6 +46,7 @@ const paymentStore = usePaymentStore();
 const qrCodeUrl = ref<string>("");
 const wsStatus = ref<WsConnectionStatus>("idle");
 const isVerifying = ref(false);
+const isCancelling = ref(false);
 const verifyError = ref<string | null>(null);
 const showManualVerify = ref(false);
 const isLongWait = ref(false);
@@ -115,6 +116,7 @@ function resetState() {
   qrCodeUrl.value = "";
   wsStatus.value = "idle";
   isVerifying.value = false;
+  isCancelling.value = false;
   verifyError.value = null;
   showManualVerify.value = false;
   isLongWait.value = false;
@@ -518,7 +520,22 @@ function cancelCloseRequest() {
   showCancelConfirm.value = false;
 }
 
-function confirmClose() {
+async function confirmClose() {
+  if (isCancelling.value)
+    return;
+  const checkoutCode = checkoutData.value?.checkoutCode;
+  if (checkoutCode) {
+    isCancelling.value = true;
+    try {
+      await http.post(API_ENDPOINTS.PAYMENT.CANCEL, { checkoutCode });
+    }
+    catch (error) {
+      console.error("Failed to cancel Fonepay checkout:", error);
+      verifyError.value = getApiErrorMessage(error, "Could not cancel the payment session. Please try again.");
+      isCancelling.value = false;
+      return;
+    }
+  }
   cleanupSession();
   resetState();
   emit("close");
@@ -556,9 +573,18 @@ function confirmClose() {
             If you have already paid in your Fonepay or mobile banking app, stay on this screen so we can confirm your payment.
           </template>
         </p>
+        <div
+          v-if="verifyError"
+          class="fp-error"
+          role="alert"
+        >
+          <UIcon name="i-lucide-alert-circle" class="w-4 h-4 shrink-0" />
+          <span>{{ verifyError }}</span>
+        </div>
         <div class="fp-confirm-actions">
           <base-button
             class="fp-verify-btn"
+            :disabled="isCancelling"
             @click="cancelCloseRequest"
           >
             Continue Waiting
@@ -566,9 +592,10 @@ function confirmClose() {
           <base-button
             variant="outline"
             class="w-full justify-center"
+            :disabled="isCancelling"
             @click="confirmClose"
           >
-            Yes, Cancel Payment
+            {{ isCancelling ? "Cancelling…" : "Yes, Cancel Payment" }}
           </base-button>
         </div>
       </div>

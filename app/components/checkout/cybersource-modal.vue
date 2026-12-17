@@ -6,7 +6,7 @@ import { API_ENDPOINTS } from "~/config/constants";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-type PaymentState = "loading" | "ready" | "processing" | "pending" | "declined" | "review" | "error";
+type PaymentState = "loading" | "ready" | "processing" | "pending" | "declined" | "review" | "error" | "expired";
 
 type UCSdk = {
   createCheckout: (options?: { autoProcessing?: boolean }) => Promise<{
@@ -38,10 +38,36 @@ const emit = defineEmits<{
 const http = getHttp();
 const state = ref<PaymentState>("loading");
 const message = ref("");
+const showCancelConfirm = ref(false);
+const now = ref(Date.now());
+let expiryTimer: ReturnType<typeof setInterval> | undefined;
+let expiryTimeout: ReturnType<typeof setTimeout> | undefined;
 
 const checkoutCode = computed(() => props.checkout?.checkoutCode ?? "");
 const payment = computed(() => props.checkout?.payment);
 const shortRef = computed(() => checkoutCode.value.slice(-8).toUpperCase());
+const expiresAt = computed(() => {
+  const value = props.checkout?.holdExpiresAt;
+  if (!value)
+    return null;
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? timestamp : null;
+});
+const isExpired = computed(() => expiresAt.value !== null && now.value >= expiresAt.value);
+const remainingTime = computed(() => {
+  const remaining = Math.max(0, (expiresAt.value ?? now.value) - now.value);
+  const minutes = Math.floor(remaining / 60_000);
+  const seconds = Math.floor((remaining % 60_000) / 1000);
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+});
+const formattedExpiry = computed(() => expiresAt.value === null
+  ? ""
+  : new Intl.DateTimeFormat("en-NP", {
+      timeZone: "Asia/Kathmandu",
+      dateStyle: "medium",
+      timeStyle: "short",
+      hour12: true,
+    }).format(expiresAt.value));
 
 const formattedAmount = computed(() => {
   const c = props.checkout;
@@ -129,6 +155,38 @@ function disposeSdk() {
   ucSession = undefined;
   ucClient = undefined;
   paymentResultToken = "";
+}
+
+function stopExpiryClock() {
+  if (expiryTimer !== undefined)
+    clearInterval(expiryTimer);
+  if (expiryTimeout !== undefined)
+    clearTimeout(expiryTimeout);
+  expiryTimer = undefined;
+  expiryTimeout = undefined;
+}
+
+function expirePayment() {
+  if (["processing", "pending"].includes(state.value))
+    return;
+  now.value = Date.now();
+  activeRun++;
+  disposeSdk();
+  state.value = "expired";
+  message.value = "This payment session has expired. Please return to checkout and start a new payment.";
+}
+
+function startExpiryClock() {
+  stopExpiryClock();
+  if (!expiresAt.value)
+    return;
+  now.value = Date.now();
+  expiryTimer = setInterval(() => {
+    now.value = Date.now();
+    if (isExpired.value)
+      expirePayment();
+  }, 1000);
+  expiryTimeout = setTimeout(expirePayment, Math.max(0, expiresAt.value - Date.now()));
 }
 
 function unwrap<T>(value: T | { data: T }): T {
@@ -249,6 +307,10 @@ async function pollUntilSettled(runId: number) {
 // ─── Initialization ──────────────────────────────────────────────────────────
 
 async function initializePayment() {
+  if (isExpired.value) {
+    expirePayment();
+    return;
+  }
   disposeSdk();
   const runId = ++activeRun;
   paymentResultToken = "";
@@ -337,9 +399,17 @@ async function initializePayment() {
 }
 
 function close() {
-  if (["loading", "processing", "pending"].includes(state.value)) {
+  if (["processing", "pending"].includes(state.value) || showCancelConfirm.value) {
     return;
   }
+  showCancelConfirm.value = true;
+}
+
+function cancelCloseRequest() {
+  showCancelConfirm.value = false;
+}
+
+function confirmClose() {
   activeRun++;
   disposeSdk();
   emit("close");
@@ -357,9 +427,12 @@ watch(
   () => [props.isOpen, props.checkout] as const,
   ([open, current]) => {
     if (open && current?.checkoutCode) {
+      showCancelConfirm.value = false;
+      startExpiryClock();
       void initializePayment();
     }
     else {
+      stopExpiryClock();
       activeRun++;
       disposeSdk();
     }
@@ -368,6 +441,7 @@ watch(
 );
 
 onBeforeUnmount(() => {
+  stopExpiryClock();
   activeRun++;
   disposeSdk();
 });
@@ -387,6 +461,36 @@ onBeforeUnmount(() => {
           aria-labelledby="cs-modal-title"
           class="relative flex w-full max-w-xl flex-col max-h-[88vh] sm:max-h-[85vh] rounded-xs border border-border bg-card text-foreground shadow-2xl overflow-hidden"
         >
+          <div v-if="showCancelConfirm" class="absolute inset-0 z-20 flex items-center justify-center bg-black/70 p-4">
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="cs-cancel-title"
+              class="w-full max-w-sm space-y-4 border border-border bg-card p-6 text-center shadow-xl"
+            >
+              <div class="mx-auto flex size-12 items-center justify-center rounded-full border border-primary/30 bg-primary/10">
+                <UIcon name="i-lucide-alert-triangle" class="size-6 text-primary-700" />
+              </div>
+              <h3 id="cs-cancel-title" class="font-serif text-lg font-semibold">
+                Cancel Card Payment?
+              </h3>
+              <p class="text-sm leading-relaxed text-muted-foreground">
+                Are you sure you want to cancel this payment session?
+              </p>
+              <div class="flex flex-col gap-2">
+                <base-button class="w-full" @click="cancelCloseRequest">
+                  Continue Payment
+                </base-button>
+                <base-button
+                  variant="outline"
+                  class="w-full"
+                  @click="confirmClose"
+                >
+                  Yes, Cancel Payment
+                </base-button>
+              </div>
+            </div>
+          </div>
           <!-- ── Header (Pinned) ── -->
           <div class="shrink-0 flex items-center justify-between border-b border-border bg-card px-5 py-4 sm:px-6 z-10">
             <div class="flex items-center gap-3">
@@ -410,7 +514,7 @@ onBeforeUnmount(() => {
 
               <!-- Close button -->
               <button
-                v-if="['ready', 'declined', 'error'].includes(state)"
+                v-if="!['processing', 'pending'].includes(state)"
                 type="button"
                 aria-label="Close card checkout"
                 class="flex size-8 items-center justify-center border border-border text-muted-foreground transition hover:bg-muted"
@@ -419,6 +523,11 @@ onBeforeUnmount(() => {
                 <UIcon name="i-lucide-x" class="size-4" />
               </button>
             </div>
+          </div>
+
+          <div v-if="expiresAt !== null" class="shrink-0 flex items-center justify-between border-b border-border/40 bg-muted/10 px-5 py-2 sm:px-6 text-[11px] text-muted-foreground">
+            <span>Session expires {{ formattedExpiry }} NPT</span>
+            <span v-if="!isExpired" class="font-mono font-semibold text-primary-700">{{ remainingTime }}</span>
           </div>
 
           <!-- ── Step Breadcrumbs / Progress Bar ── -->
@@ -493,8 +602,28 @@ onBeforeUnmount(() => {
             </p>
 
             <!-- Loading Skeleton -->
+            <div v-if="state === 'expired'" class="space-y-3 py-6 text-center">
+              <UIcon name="i-lucide-clock-3" class="mx-auto size-10 text-destructive" />
+              <h3 class="font-serif text-lg font-semibold">
+                Payment Session Expired
+              </h3>
+              <p class="text-sm leading-relaxed text-muted-foreground">
+                {{ message }}
+              </p>
+              <p class="text-xs text-muted-foreground">
+                Expired at {{ formattedExpiry }} NPT
+              </p>
+              <base-button
+                variant="outline"
+                class="w-full"
+                @click="close"
+              >
+                CLOSE
+              </base-button>
+            </div>
+
             <div
-              v-if="state === 'loading'"
+              v-else-if="state === 'loading'"
               class="space-y-4 py-2"
             >
               <div class="space-y-2">
