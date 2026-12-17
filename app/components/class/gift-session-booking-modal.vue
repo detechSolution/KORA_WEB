@@ -279,20 +279,20 @@ function proceedToCheckout() {
                 class="flex justify-between items-center text-sm text-foreground"
               >
                 <span>{{ session.name }}</span>
-                <span>Rs. {{ formatPrice(pricing.subtotal) }}</span>
+                <span>NPR {{ formatPrice(pricing.subtotal) }}</span>
               </div>
               <div
                 v-if="pricing.discountAmount > 0"
                 class="flex justify-between items-center text-sm text-muted-foreground mt-3"
               >
                 <span>Discount ({{ activeDiscount }}%)</span>
-                <span>- Rs. {{ formatPrice(pricing.discountAmount) }}</span>
+                <span>- NPR {{ formatPrice(pricing.discountAmount) }}</span>
               </div>
               <div
                 class="flex justify-between items-center border-t border-border/40 pt-4 mt-4 text-foreground text-2xl"
               >
                 <span class="font-serif font-bold">Total</span>
-                <span class="font-number font-bold">Rs. {{ formatPrice(pricing.finalPrice) }}</span>
+                <span class="font-number font-bold">NPR {{ formatPrice(pricing.finalPrice) }}</span>
               </div>
             </div>
 

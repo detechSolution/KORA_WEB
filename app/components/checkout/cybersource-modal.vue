@@ -74,7 +74,7 @@ const formattedAmount = computed(() => {
   if (!c) {
     return "";
   }
-  const sym = !c.currency || c.currency.toUpperCase() === "NPR" ? "Rs." : c.currency;
+  const sym = !c.currency || c.currency.toUpperCase() === "NPR" ? "NPR" : c.currency;
   return `${sym} ${Number(c.amount).toLocaleString()}`;
 });
 

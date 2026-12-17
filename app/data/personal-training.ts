@@ -53,7 +53,7 @@ export const COACHES: CoachProfile[] = [
       "Sustainable Progression",
     ],
     bio: DEFAULT_COACH_BIO,
-    startingRate: "Session starts from Rs. 2,000",
+    startingRate: "Session starts from NPR 2,000",
   },
   {
     id: "coach-2",
@@ -70,7 +70,7 @@ export const COACHES: CoachProfile[] = [
       "Core Integration",
     ],
     bio: DEFAULT_COACH_BIO,
-    startingRate: "Session starts from Rs. 2,000",
+    startingRate: "Session starts from NPR 2,000",
   },
   {
     id: "coach-3",
@@ -87,7 +87,7 @@ export const COACHES: CoachProfile[] = [
       "Mindful Mobility",
     ],
     bio: DEFAULT_COACH_BIO,
-    startingRate: "Session starts from Rs. 2,000",
+    startingRate: "Session starts from NPR 2,000",
   },
   {
     id: "coach-4",
@@ -104,7 +104,7 @@ export const COACHES: CoachProfile[] = [
       "Joint-Friendly Load Management",
     ],
     bio: DEFAULT_COACH_BIO,
-    startingRate: "Session starts from Rs. 2,000",
+    startingRate: "Session starts from NPR 2,000",
   },
   {
     id: "coach-5",
@@ -121,7 +121,7 @@ export const COACHES: CoachProfile[] = [
       "Recovery-Aligned Programming",
     ],
     bio: DEFAULT_COACH_BIO,
-    startingRate: "Session starts from Rs. 2,000",
+    startingRate: "Session starts from NPR 2,000",
   },
   {
     id: "coach-6",
@@ -138,7 +138,7 @@ export const COACHES: CoachProfile[] = [
       "Energy & Longevity Habits",
     ],
     bio: DEFAULT_COACH_BIO,
-    startingRate: "Session starts from Rs. 2,000",
+    startingRate: "Session starts from NPR 2,000",
   },
 ];
 

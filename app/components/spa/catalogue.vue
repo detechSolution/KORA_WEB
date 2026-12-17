@@ -323,7 +323,7 @@ onUnmounted(() => {
                         <span class="text-primary">{{ price.duration }}
                           {{ getShortTimeUnit(price.timeUnit) }}</span>
                         <span class="ml-1.5 text-sm">
-                          {{ item.currency === "NPR" ? "Rs." : item.currency }}
+                          {{ item.currency === "NPR" ? "NPR" : item.currency }}
                           {{ formatPrice(price.price) }}
                         </span>
                       </span>

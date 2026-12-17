@@ -147,7 +147,7 @@ function openMembershipModal(tier: any) {
   }
   selectedMembershipTier.value = tier;
 
-  selectedMembershipPrice.value = `Rs. ${tier.selectedOption?.price?.toLocaleString()}`;
+  selectedMembershipPrice.value = `NPR ${tier.selectedOption?.price?.toLocaleString()}`;
 
   isMembershipModalOpen.value = true;
 }
@@ -396,7 +396,7 @@ onMounted(async () => {
             <p
               class="font-number text-4xl md:text-5xl text-foreground dark:text-white tracking-wide"
             >
-              <span class="text-[40px]">Rs.</span>
+              <span class="text-[40px]">NPR</span>
               {{ tier.selectedOption.price?.toLocaleString() }}
             </p>
 
@@ -474,7 +474,7 @@ onMounted(async () => {
             </h4>
 
             <span class="font-number text-2xl font-normal shrink-0">
-              <span class="text-[22px]">Rs.</span> {{ pass.price?.toLocaleString() }}
+              <span class="text-[22px]">NPR</span> {{ pass.price?.toLocaleString() }}
             </span>
           </div>
 

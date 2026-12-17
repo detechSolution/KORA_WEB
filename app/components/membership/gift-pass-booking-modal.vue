@@ -339,7 +339,7 @@ function proceedToCheckout() {
                 class="flex justify-between items-center text-sm text-foreground"
               >
                 <span>{{ pass.name }}</span>
-                <span>Rs. {{ formattedPrice }}</span>
+                <span>NPR {{ formattedPrice }}</span>
               </div>
               <div
                 v-if="pass.discount"
@@ -352,7 +352,7 @@ function proceedToCheckout() {
                 class="flex justify-between items-center border-t border-border/40 pt-4 mt-4 text-foreground text-2xl"
               >
                 <span class="font-serif font-bold">Total</span>
-                <span class="font-number font-bold">Rs. {{ formattedPrice }}</span>
+                <span class="font-number font-bold">NPR {{ formattedPrice }}</span>
               </div>
             </div>
 

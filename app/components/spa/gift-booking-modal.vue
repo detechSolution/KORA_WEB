@@ -381,7 +381,7 @@ watch(
                         duration.duration
                       }}
                         {{ duration.timeUnit }}</span>
-                      <span class="block font-number text-2xl mt-3">Rs. {{ formatPrice(duration.price) }}</span>
+                      <span class="block font-number text-2xl mt-3">NPR {{ formatPrice(duration.price) }}</span>
                     </button>
                   </div>
                 </template>
@@ -498,18 +498,18 @@ watch(
               >
                 <span>{{ state.selectedSpa?.name }} -
                   {{ state.selectedSpa?.duration }}
-                  {{ state.selectedSpa?.timeUnit }}</span><span>Rs. {{ formatPrice(pricing.subtotal) }}</span>
+                  {{ state.selectedSpa?.timeUnit }}</span><span>NPR {{ formatPrice(pricing.subtotal) }}</span>
               </div>
               <div
                 v-if="pricing.discountAmount > 0"
                 class="flex justify-between items-center text-sm text-muted-foreground mt-3"
               >
-                <span>Discount ({{ activeDiscount }}%)</span><span>- Rs. {{ formatPrice(pricing.discountAmount) }}</span>
+                <span>Discount ({{ activeDiscount }}%)</span><span>- NPR {{ formatPrice(pricing.discountAmount) }}</span>
               </div>
               <div
                 class="flex justify-between items-center border-t border-border/40 pt-4 mt-4 text-foreground"
               >
-                <span class="font-serif font-bold text-2xl">Total</span><span class="font-number font-bold text-2xl">Rs. {{ formatPrice(pricing.finalPrice) }}</span>
+                <span class="font-serif font-bold text-2xl">Total</span><span class="font-number font-bold text-2xl">NPR {{ formatPrice(pricing.finalPrice) }}</span>
               </div>
             </div>
           </div>

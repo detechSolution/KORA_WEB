@@ -61,7 +61,7 @@ const sessions = computed(() => {
     spotsLeft: session.remainingSpots,
     spotsFilled: session.capacity - session.remainingSpots,
     capacity: session.capacity,
-    price: `Rs. ${session.price}`,
+    price: `NPR ${session.price}`,
   }));
 });
 

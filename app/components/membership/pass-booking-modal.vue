@@ -287,10 +287,10 @@ function proceedToCheckout() {
                   class="flex justify-between items-center text-sm text-foreground"
                 >
                   <span>
-                    {{ pass.name }} (Rs. {{ pass.price }} ×
+                    {{ pass.name }} (NPR {{ pass.price }} ×
                     {{ state.guests.length + 1 }})
                   </span>
-                  <span>Rs. {{ formatPrice(pricing.subtotal) }}</span>
+                  <span>NPR {{ formatPrice(pricing.subtotal) }}</span>
                 </div>
                 <div
                   v-if="pass.discountTag"
@@ -306,7 +306,7 @@ function proceedToCheckout() {
               >
                 <span class="font-serif font-bold">Total</span>
                 <span class="font-number font-bold">
-                  Rs. {{ formatPrice(pricing.finalPrice) }}</span>
+                  NPR {{ formatPrice(pricing.finalPrice) }}</span>
               </div>
               <div class="border-b border-border/40 pb-6 mb-8" />
             </div>

@@ -208,21 +208,21 @@ function close() {
                 </button>
               </div>
 
-              <span> Rs. {{ formatPrice(pricing.subtotal) }} </span>
+              <span> NPR {{ formatPrice(pricing.subtotal) }} </span>
             </div>
             <div
               v-if="showDiscount"
               class="flex justify-between text-sm font-normal text-secondary-500 dark:text-secondary-400"
             >
               <h2>{{ discountType }} ({{ activeDiscount }}%)</h2>
-              <p>- Rs. {{ formatPrice(pricing.discountAmount) }}</p>
+              <p>- NPR {{ formatPrice(pricing.discountAmount) }}</p>
             </div>
           </div>
 
           <div class="flex justify-between items-center border-t border-border/40 pt-4 text-foreground text-xl md:text-2xl">
             <span class="font-serif font-bold"> Total </span>
             <span class="font-serif font-bold">
-              Rs. <span class="font-number text-md font-normal">{{ formatPrice(pricing.finalPrice) }}</span>
+              NPR <span class="font-number text-md font-normal">{{ formatPrice(pricing.finalPrice) }}</span>
             </span>
           </div>
 

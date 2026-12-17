@@ -626,7 +626,7 @@ async function confirmClose() {
 
         <div v-if="checkoutData" class="fp-amount-row">
           <!-- <span class="fp-amount-label">Amount</span> -->
-          <span class="fp-amount-value">Rs. {{ checkoutData.amount }}</span>
+          <span class="fp-amount-value">NPR {{ checkoutData.amount }}</span>
         </div>
 
         <!-- <div class="fp-steps">

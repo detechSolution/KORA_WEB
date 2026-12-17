@@ -120,7 +120,7 @@ function viewDetail() {
           v-if="session.price > 0"
           class="font-number text-2xl md:text-3xl text-black dark:text-white leading-none tracking-wide"
         >
-          <span class="text-[27px]">Rs.</span> {{ session.price }}
+          <span class="text-[27px]">NPR</span> {{ session.price }}
         </span>
         <span
           v-else

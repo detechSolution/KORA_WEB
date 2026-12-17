@@ -545,7 +545,7 @@ watch(
                           </span>
                         </div>
                         <p class="text-3xl font-medium text-foreground mt-3">
-                          <span class="text-2xl">Rs. </span>{{ duration.price }}
+                          <span class="text-2xl">NPR </span>{{ duration.price }}
                         </p>
                       </div>
                     </div>
@@ -679,10 +679,10 @@ watch(
                     class="flex justify-between items-center text-sm text-foreground"
                   >
                     <span>
-                      {{ state.selectedSpa?.name }} (Rs.
+                      {{ state.selectedSpa?.name }} (NPR
                       {{ state.selectedSpa?.price }} &times; {{ guestCount }})
                     </span>
-                    <span>Rs. {{ formatPrice(pricing.subtotal) }}</span>
+                    <span>NPR {{ formatPrice(pricing.subtotal) }}</span>
                   </div>
 
                   <div
@@ -690,7 +690,7 @@ watch(
                     class="flex justify-between text-sm font-normal text-secondary-500 dark:text-secondary-400"
                   >
                     <h2>{{ discountType }} ({{ activeDiscount }}%)</h2>
-                    <p>- Rs. {{ formatPrice(pricing.discountAmount) }}</p>
+                    <p>- NPR {{ formatPrice(pricing.discountAmount) }}</p>
                   </div>
                 </div>
 
@@ -699,7 +699,7 @@ watch(
                 >
                   <span class="font-serif font-bold">Total</span>
                   <span class="font-number font-bold">
-                    Rs. {{ formatPrice(pricing.finalPrice) }}
+                    NPR {{ formatPrice(pricing.finalPrice) }}
                   </span>
                 </div>
                 <div class="border-b border-border/40 pb-6 mb-8" />

@@ -402,7 +402,7 @@ onUnmounted(() => {
                       <div>
                         <span class="text-2xl font-number text-[#B59A6D]">{{
                           item.finalPrice > 0
-                            ? `Rs. ${formatPrice(item.finalPrice)}`
+                            ? `NPR ${formatPrice(item.finalPrice)}`
                             : "Free"
                         }}</span>
                       </div>
@@ -609,7 +609,7 @@ onUnmounted(() => {
                   class="text-sm text-secondary dark:text-white font-normal flex justify-between"
                 >
                   <h2>Items Count ({{ totalItems }} item{{ totalItems > 1 ? 's' : '' }})</h2>
-                  <p>Rs. {{ formatPrice(subtotal) }}</p>
+                  <p>NPR {{ formatPrice(subtotal) }}</p>
                 </div>
                 <!-- <div
                 v-if="discountValue > 0"
@@ -627,7 +627,7 @@ onUnmounted(() => {
                 </p>
 
                 <p v-else>
-                  - Rs. {{ formatPrice(discountValue) }}
+                  - NPR {{ formatPrice(discountValue) }}
                 </p>
               </div> -->
 
@@ -638,7 +638,7 @@ onUnmounted(() => {
                     Total
                   </h2>
                   <p class="font-bold text-primary font-number">
-                    Rs. {{ formatPrice(totalPrice) }}
+                    NPR {{ formatPrice(totalPrice) }}
                   </p>
                 </div>
               </div>

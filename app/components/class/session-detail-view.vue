@@ -350,7 +350,7 @@ async function handleAddToWaitlist() {
                 v-if="session.price > 0"
                 class="font-number text-3xl md:text-4xl text-foreground leading-none"
               >
-                <span class="md:text-[31px]">Rs.</span> {{ session.price }}
+                <span class="md:text-[31px]">NPR</span> {{ session.price }}
               </p>
               <p
                 v-else
