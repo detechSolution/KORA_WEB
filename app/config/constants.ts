@@ -29,6 +29,10 @@ export const API_ENDPOINTS = {
     CREATE_CORPORATE: "/api/v1/mails/kora-corporate",
   },
 
+  FOUNDER: {
+    SIGNUPS: "/api/v1/founder-signups",
+  },
+
   SPA: {
     GET: "/api/v1/spa/website",
     CATEGORIES: "/api/v1/spa/categories/summary",

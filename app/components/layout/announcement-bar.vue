@@ -37,7 +37,7 @@ function dismiss() {
               Hattigauda, Kathmandu
             </span>
             <NuxtLink
-              to="/inquire"
+              to="/priority-access"
               class="shrink-0 inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.15em] text-primary underline underline-offset-2 active:scale-95 transition-all duration-200 whitespace-nowrap focus:outline-none"
             >
               Request Priority Access
@@ -56,7 +56,7 @@ function dismiss() {
             <span class="text-secondary-400">Priority Access &amp; Launch Updates Open</span>
           </p>
           <NuxtLink
-            to="/inquire"
+            to="/priority-access"
             class="underline underline-offset-3 shrink-0 inline-flex items-center gap-1.5 px-3 py-1 border-0 text-[9px] md:text-[10px] font-semibold uppercase tracking-[0.18em] active:scale-95 transition-all duration-200 whitespace-nowrap focus:outline-none"
           >
             Request Priority Access
