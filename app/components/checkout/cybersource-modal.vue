@@ -173,7 +173,7 @@ function expirePayment() {
   activeRun++;
   disposeSdk();
   state.value = "expired";
-  message.value = "This payment session has expired. Please return to checkout and start a new payment.";
+  message.value = "Your time to pay has run out. If you completed the payment, we'll email you; otherwise please book again.";
 }
 
 function startExpiryClock() {
