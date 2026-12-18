@@ -595,7 +595,7 @@ onBeforeUnmount(() => {
           <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 cs-modal-scroll space-y-4">
             <!-- Message banner if any -->
             <p
-              v-if="message && !['declined', 'error', 'pending', 'processing'].includes(state)"
+              v-if="message && state !== 'expired' && !['declined', 'error', 'pending', 'processing'].includes(state)"
               class="text-xs leading-relaxed text-muted-foreground"
             >
               {{ message }}
