@@ -124,7 +124,10 @@ function clearApiError(): void {
 async function handleGoogleLogin(): Promise<void> {
   try {
     loading.value = true;
-    await authStore.loginWithGoogle(rememberMe.value);
+    const redirect = typeof route.query.redirect === "string"
+      ? route.query.redirect
+      : "";
+    await authStore.loginWithGoogle(rememberMe.value, redirect);
   }
   catch (error) {
     console.error("Error occurred while logging in with Google:", error);

@@ -50,7 +50,8 @@ onMounted(async () => {
     authStore.isAuthenticated = true;
     await authStore.checkAuth(true); // Fetch user details
 
-    await router.push("/"); // Redirect to home on successful Google login
+    const redirect = storage.consumePendingAuthRedirect();
+    await router.push(redirect || "/");
   }
   catch (error: any) {
     console.error("Google Callback Error:", error);

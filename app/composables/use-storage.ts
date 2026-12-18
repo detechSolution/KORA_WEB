@@ -9,6 +9,7 @@ const COOKIE_KEYS = {
 } as const;
 
 const PENDING_REMEMBER_ME_KEY = "pendingRememberMe";
+const PENDING_AUTH_REDIRECT_KEY = "pendingAuthRedirect";
 const USER_DATA_KEY = "user_data";
 
 export type TokenLifetimes = {
@@ -87,6 +88,27 @@ export function useStorage() {
     const value = sessionStorage.getItem(PENDING_REMEMBER_ME_KEY);
     sessionStorage.removeItem(PENDING_REMEMBER_ME_KEY);
     return value === "true";
+  };
+
+  const setPendingAuthRedirect = (redirect: string): void => {
+    if (!import.meta.client)
+      return;
+    if (redirect.startsWith("/") && !redirect.startsWith("//")) {
+      sessionStorage.setItem(PENDING_AUTH_REDIRECT_KEY, redirect);
+    }
+    else {
+      sessionStorage.removeItem(PENDING_AUTH_REDIRECT_KEY);
+    }
+  };
+
+  const consumePendingAuthRedirect = (): string | null => {
+    if (!import.meta.client)
+      return null;
+    const redirect = sessionStorage.getItem(PENDING_AUTH_REDIRECT_KEY);
+    sessionStorage.removeItem(PENDING_AUTH_REDIRECT_KEY);
+    return redirect?.startsWith("/") && !redirect.startsWith("//")
+      ? redirect
+      : null;
   };
 
   const getAccessToken = () => getToken(COOKIE_KEYS.ACCESS_TOKEN, "accessToken");
@@ -212,5 +234,7 @@ export function useStorage() {
     isRemembered,
     setPendingRememberMe,
     consumePendingRememberMe,
+    setPendingAuthRedirect,
+    consumePendingAuthRedirect,
   };
 }

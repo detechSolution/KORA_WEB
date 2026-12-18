@@ -528,11 +528,12 @@ export const useAuthStore = defineStore("auth", () => {
     }
   };
 
-  const loginWithGoogle = async (rememberMe = false) => {
+  const loginWithGoogle = async (rememberMe = false, redirect = "") => {
     const config = useRuntimeConfig();
     const baseURL = config.public.apiBase;
 
     storage.setPendingRememberMe(rememberMe);
+    storage.setPendingAuthRedirect(redirect);
     const query = rememberMe ? "?rememberMe=true" : "";
     window.location.href = `${baseURL}${API_ENDPOINTS.AUTH.GOOGLE_LOGIN}${query}`;
   };
