@@ -200,7 +200,7 @@ function normalizeStatus(response: unknown): { status: "paid" | "pending" | "dec
   const pay = result.payment && typeof result.payment === "object"
     ? result.payment as Record<string, unknown>
     : result;
-  const raw = String(pay.refundStatus ?? pay.refund_status ?? result.refundStatus ?? result.refund_status ?? pay.status ?? pay.paymentStatus ?? pay.transactionStatus ?? result.status ?? result.decision ?? "")
+  const raw = String(result.paymentStatus ?? pay.refundStatus ?? pay.refund_status ?? result.refundStatus ?? result.refund_status ?? pay.status ?? pay.paymentStatus ?? pay.transactionStatus ?? result.status ?? result.decision ?? "")
     .toLowerCase()
     .replace(/[\s-]+/g, "_");
 
@@ -277,14 +277,8 @@ async function checkPaymentStatus(runId: number) {
   }
   if (["refund_pending", "refunded", "refund_failed"].includes(result.status)) {
     stopExpiryClock();
-    const reason = result.message || "the payment could not be completed";
-    const refundMessage = result.status === "refund_pending"
-      ? `We couldn't complete your booking (${reason}). Your refund has started and we'll email you when it's done. You don't need to pay again.`
-      : result.status === "refunded"
-        ? `We couldn't complete your booking (${reason}), so we've refunded your card payment. It can take a few days to show on your card. You don't need to pay again.`
-        : "We couldn't complete your booking and the automatic refund didn't go through. Our team has been told and will contact you. You don't need to pay again.";
     state.value = "refund";
-    message.value = refundMessage;
+    message.value = result.message || "";
     return;
   }
   state.value = "pending";
