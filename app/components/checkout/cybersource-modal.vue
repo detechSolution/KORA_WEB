@@ -6,7 +6,7 @@ import { API_ENDPOINTS } from "~/config/constants";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-type PaymentState = "loading" | "ready" | "processing" | "pending" | "declined" | "review" | "error" | "expired";
+type PaymentState = "loading" | "ready" | "processing" | "pending" | "declined" | "review" | "refund" | "error" | "expired";
 
 type UCSdk = {
   createCheckout: (options?: { autoProcessing?: boolean }) => Promise<{
@@ -195,16 +195,20 @@ function unwrap<T>(value: T | { data: T }): T {
     : value as T;
 }
 
-function normalizeStatus(response: unknown): { status: "paid" | "pending" | "declined" | "review"; message?: string } {
+function normalizeStatus(response: unknown): { status: "paid" | "pending" | "declined" | "review" | "refund_pending" | "refunded" | "refund_failed"; message?: string } {
   const result = unwrap(response as Record<string, unknown>);
   const pay = result.payment && typeof result.payment === "object"
     ? result.payment as Record<string, unknown>
     : result;
-  const raw = String(pay.status ?? pay.paymentStatus ?? pay.transactionStatus ?? result.status ?? result.decision ?? "")
+  const raw = String(pay.refundStatus ?? pay.refund_status ?? result.refundStatus ?? result.refund_status ?? pay.status ?? pay.paymentStatus ?? pay.transactionStatus ?? result.status ?? result.decision ?? "")
     .toLowerCase()
     .replace(/[\s-]+/g, "_");
 
   const responseMsg = String(pay.reason ?? pay.message ?? result.message ?? "").trim();
+
+  if (["refund_pending", "refunded", "refund_failed"].includes(raw)) {
+    return { status: raw as "refund_pending" | "refunded" | "refund_failed", message: responseMsg };
+  }
 
   if (pay.verified === true || result.verified === true || pay.success === true || pay.paymentSuccess === true || ["paid", "success", "succeeded", "approved", "completed"].includes(raw)) {
     return { status: "paid", message: responseMsg };
@@ -269,6 +273,18 @@ async function checkPaymentStatus(runId: number) {
   if (result.status === "review") {
     state.value = "review";
     message.value = result.message || "Your payment is under review. Our team will verify and confirm your order shortly.";
+    return;
+  }
+  if (["refund_pending", "refunded", "refund_failed"].includes(result.status)) {
+    stopExpiryClock();
+    const reason = result.message || "the payment could not be completed";
+    const refundMessage = result.status === "refund_pending"
+      ? `We couldn't complete your booking (${reason}). Your refund has started and we'll email you when it's done. You don't need to pay again.`
+      : result.status === "refunded"
+        ? `We couldn't complete your booking (${reason}), so we've refunded your card payment. It can take a few days to show on your card. You don't need to pay again.`
+        : "We couldn't complete your booking and the automatic refund didn't go through. Our team has been told and will contact you. You don't need to pay again.";
+    state.value = "refund";
+    message.value = refundMessage;
     return;
   }
   state.value = "pending";
@@ -595,7 +611,7 @@ onBeforeUnmount(() => {
           <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 cs-modal-scroll space-y-4">
             <!-- Message banner if any -->
             <p
-              v-if="message && state !== 'expired' && !['declined', 'error', 'pending', 'processing'].includes(state)"
+              v-if="message && state !== 'expired' && !['declined', 'error', 'pending', 'processing', 'refund'].includes(state)"
               class="text-xs leading-relaxed text-muted-foreground"
             >
               {{ message }}
@@ -734,6 +750,26 @@ onBeforeUnmount(() => {
                     Reference: {{ shortRef }}
                   </p>
                 </div>
+              </div>
+              <base-button
+                variant="outline"
+                class="w-full"
+                @click="close"
+              >
+                CLOSE
+              </base-button>
+            </div>
+
+            <!-- Refund outcomes are final and should not offer payment retry. -->
+            <div
+              v-else-if="state === 'refund'"
+              class="space-y-3"
+            >
+              <div class="flex items-start gap-3 border border-primary/20 bg-primary/5 p-4 text-sm text-muted-foreground">
+                <UIcon name="i-lucide-info" class="mt-0.5 size-4 shrink-0 text-primary-700" />
+                <p class="leading-relaxed text-xs">
+                  {{ message }}
+                </p>
               </div>
               <base-button
                 variant="outline"
