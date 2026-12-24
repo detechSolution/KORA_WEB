@@ -50,8 +50,24 @@ function createHttpClient(config: HttpClientConfig) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ refreshToken }),
           });
-          if (!response.ok)
-            return false;
+          if (!response.ok) {
+            if (response.status === 401)
+              return false;
+
+            let errorData: ApiErrorData = {};
+            try {
+              errorData = await response.json();
+            }
+            catch {
+              errorData = { message: response.statusText };
+            }
+            throw createApiError(
+              errorData.message || `HTTP ${response.status}: ${response.statusText}`,
+              response.status,
+              response.statusText,
+              errorData,
+            );
+          }
 
           const result = await response.json();
           const payload = result?.data ?? result;
@@ -71,9 +87,6 @@ function createHttpClient(config: HttpClientConfig) {
             );
           }
           return true;
-        }
-        catch {
-          return false;
         }
         finally {
           refreshInFlight = null;

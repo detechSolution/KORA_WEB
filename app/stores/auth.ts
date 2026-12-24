@@ -5,6 +5,7 @@ import { getHttp } from "~/composables/use-api";
 import { useStorage } from "~/composables/use-storage";
 import { API_ENDPOINTS } from "~/config/constants";
 import { useCartStore } from "./cart";
+import { isApiError } from "~/utils/error";
 
 // Cache duration: 5 minutes
 const AUTH_CHECK_INTERVAL = 5 * 60 * 1000;
@@ -345,7 +346,11 @@ export const useAuthStore = defineStore("auth", () => {
     }
     catch (error: unknown) {
       console.error(error, "Check Auth Error");
-      await logout();
+      // A failed request does not prove the session ended. Keep cached auth
+      // and cart data so a later page visit can retry after network recovery.
+      if (isApiError(error) && error.status === 401) {
+        await logout();
+      }
     }
     finally {
       isCheckingAuth.value = false;
