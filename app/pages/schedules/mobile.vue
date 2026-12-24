@@ -5,6 +5,7 @@ import { useRouter } from "vue-router";
 import { useNotification } from "~/composables/use-notification";
 import { usePagination } from "~/composables/use-pagination";
 import { useSessionStore } from "~/stores/session";
+import { getNepalDateString } from "~/utils/common";
 import { getApiErrorMessage } from "~/utils/error";
 import { formatDate } from "~/utils/format";
 import { formatSessionLocation, getSessionPath } from "~/utils/session";
@@ -46,7 +47,7 @@ const { pagination } = usePagination(100);
 const { error: showError } = useNotification();
 const router = useRouter();
 
-const currentDate = new Date();
+const currentDate = new Date(`${getNepalDateString()}T00:00:00`);
 
 const displayedMonth = ref(
   new CalendarDate(currentDate.getFullYear(), currentDate.getMonth() + 1, 1),

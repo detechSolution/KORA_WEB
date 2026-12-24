@@ -1,3 +1,5 @@
+import { getNepalDateString } from "~/utils/common";
+
 export type ServiceType = "spa" | "class" | "event" | "workshop" | "cafe" | "salon";
 
 export type BenefitsMap = Record<ServiceType, number>;
@@ -24,7 +26,7 @@ function isValidOnDate(
 
   const checkDate = bookingDate
     ? bookingDate.slice(0, 10)
-    : new Date().toLocaleDateString("en-CA"); // "YYYY-MM-DD"
+    : getNepalDateString();
 
   return checkDate >= from && checkDate <= to;
 }

@@ -1,4 +1,5 @@
 import { useStorage } from "~/composables/use-storage";
+import { getNepalDateString } from "~/utils/common";
 
 type CalculatePriceParams = {
   price: number;
@@ -87,7 +88,7 @@ export function getDisabledMessageForGuest(session: any) {
 
   // Verify the membership is valid today (matches the same gate used for benefits)
   if (membership.validFrom && membership.validTo) {
-    const todayStr = new Date().toLocaleDateString("en-CA");
+    const todayStr = getNepalDateString();
     const isValid = todayStr >= membership.validFrom.slice(0, 10)
       && todayStr <= membership.validTo.slice(0, 10);
     if (!isValid) {

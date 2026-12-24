@@ -35,21 +35,8 @@ const isEnded = computed(() => {
   if (!props.session?.sessionDate || !props.session?.startTime)
     return false;
 
-  const now = new Date();
-
-  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-
   const { sessionDate, startTime } = props.session;
-
-  if (todayKey > sessionDate)
-    return true;
-
-  if (todayKey < sessionDate)
-    return false;
-
-  const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
-
-  return currentTime > startTime;
+  return Date.now() > Date.parse(`${sessionDate}T${startTime}+05:45`);
 });
 
 const showWaitlistCta = computed(() => {

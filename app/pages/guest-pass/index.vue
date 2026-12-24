@@ -3,6 +3,7 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useNotification } from "~/composables/use-notification";
 import { useAuthStore } from "~/stores/auth";
+import { getNepalDateString } from "~/utils/common";
 import { IMAGES } from "~/utils/images";
 
 definePageMeta({ layout: "default" });
@@ -25,7 +26,7 @@ function openModal() {
   // Guest pass requires an active membership. Check that the membership
   // exists and that today falls within its validFrom–validTo window.
   const membership = authStore.user?.membership;
-  const todayStr = new Date().toLocaleDateString("en-CA");
+  const todayStr = getNepalDateString();
   const isMembershipValidToday = membership?.membershipPlanId
     && membership?.validFrom && membership?.validTo
     && todayStr >= membership.validFrom.slice(0, 10)

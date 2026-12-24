@@ -6,6 +6,7 @@ import { useNotification } from "~/composables/use-notification";
 import { usePagination } from "~/composables/use-pagination";
 import useScreen from "~/composables/use-screen.js";
 import { useSessionStore } from "~/stores/session";
+import { getNepalDateString } from "~/utils/common";
 import { getApiErrorMessage } from "~/utils/error";
 import { formatDate, normalizeDateTime } from "~/utils/format";
 import { formatSessionLocation, getSessionPath } from "~/utils/session";
@@ -95,7 +96,8 @@ function toMinutes(timeKey: string) {
   return hours * 60 + minutes;
 }
 
-const baseWeekStart = startOfWeek(new Date());
+const todayDate = new Date(`${getNepalDateString()}T00:00:00`);
+const baseWeekStart = startOfWeek(todayDate);
 
 const currentWeekStart = computed(() =>
   addDays(baseWeekStart, weekOffset.value * 7),
@@ -389,7 +391,7 @@ onMounted(() => {
                       v-for="day in weekDates"
                       :key="`${day.toISOString()}-${timeKey}`"
                       class="border-b border-r last:border-r-0 border-stone-300 dark:border-stone-800 bg-background dark:bg-secondary-900 align-top"
-                      :class="{ 'bg-[#1D1D1D]': isSameDay(day, new Date()) }"
+                      :class="{ 'bg-[#1D1D1D]': isSameDay(day, todayDate) }"
                     >
                       <div
                         v-if="getEventsForCell(day, timeKey).length"

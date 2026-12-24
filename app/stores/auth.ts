@@ -4,6 +4,7 @@ import { ref } from "vue";
 import { getHttp } from "~/composables/use-api";
 import { useStorage } from "~/composables/use-storage";
 import { API_ENDPOINTS } from "~/config/constants";
+import { getNepalDateString } from "~/utils/common";
 import { isApiError } from "~/utils/error";
 import { useCartStore } from "./cart";
 
@@ -364,12 +365,7 @@ export const useAuthStore = defineStore("auth", () => {
     if (!endsOn)
       return false;
 
-    const endsOnDate = new Date(endsOn);
-    endsOnDate.setHours(0, 0, 0, 0);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    return endsOnDate >= today;
+    return endsOn.slice(0, 10) >= getNepalDateString();
   };
 
   const releaseMembershipFreeze = (): void => {

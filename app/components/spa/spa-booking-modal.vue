@@ -71,7 +71,7 @@ type TimeSlot = {
 
 const dayMap = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 function isDateUnavailable(date: DateValue) {
-  if (date.compare(today(getLocalTimeZone())) < 0) {
+  if (date.compare(today("Asia/Kathmandu")) < 0) {
     return true;
   }
 

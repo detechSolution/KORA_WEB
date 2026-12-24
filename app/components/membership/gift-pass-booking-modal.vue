@@ -2,7 +2,7 @@
 import type { DateValue } from "@internationalized/date";
 import type { PropType } from "vue";
 import type { Passes } from "~/types/membership";
-import { getLocalTimeZone, today } from "@internationalized/date";
+import { today } from "@internationalized/date";
 import { computed, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import * as z from "zod";
@@ -101,7 +101,7 @@ function requireWaiver(): boolean {
 }
 
 function isDateUnavailable(date: DateValue) {
-  return date.compare(today(getLocalTimeZone())) < 0;
+  return date.compare(today("Asia/Kathmandu")) < 0;
 }
 
 async function validateCurrentStep(): Promise<boolean> {

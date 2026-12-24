@@ -2,7 +2,7 @@
 import type { DateValue } from "@internationalized/date";
 import type { PropType } from "vue";
 import type { Pass } from "~/data/membership";
-import { getLocalTimeZone, today } from "@internationalized/date";
+import { today } from "@internationalized/date";
 import { computed, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import z from "zod";
@@ -114,7 +114,7 @@ const steps = [
 ];
 
 function isDateUnavailable(date: DateValue) {
-  return date.compare(today(getLocalTimeZone())) < 0;
+  return date.compare(today("Asia/Kathmandu")) < 0;
 }
 
 function goToStep(step: number) {

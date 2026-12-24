@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { DateValue } from "@internationalized/date";
-import { getLocalTimeZone, today } from "@internationalized/date";
+import { today } from "@internationalized/date";
 import { reactive, ref } from "vue";
 import z from "zod";
 import { useNotification } from "~/composables/use-notification";
@@ -62,7 +62,7 @@ const dateSchema = z.object({
 });
 
 function isDateUnavailable(date: DateValue) {
-  return date.compare(today(getLocalTimeZone())) < 0;
+  return date.compare(today("Asia/Kathmandu")) < 0;
 }
 
 function addGuest() {

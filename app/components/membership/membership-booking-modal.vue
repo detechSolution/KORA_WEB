@@ -4,6 +4,7 @@ import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useNotification } from "~/composables/use-notification";
 import { useCartStore } from "~/stores/cart";
+import { getNepalDateString } from "~/utils/common";
 import { formatDate } from "~/utils/format";
 
 const props = defineProps({
@@ -65,13 +66,13 @@ function resolveDurationDays(option: any): number | null {
   return null;
 }
 
-const validityStart = computed(() => formatDate(new Date(), "YYYY-MM-DD"));
+const validityStart = computed(() => getNepalDateString());
 
 const validityEnd = computed(() => {
   const days = resolveDurationDays(props.membership.selectedOption);
   if (!days)
     return null;
-  const end = new Date();
+  const end = new Date(`${getNepalDateString()}T00:00:00`);
   // The start date counts as the first membership day, so the final valid
   // date is duration - 1 days after the start.
   end.setDate(end.getDate() + days - 1);

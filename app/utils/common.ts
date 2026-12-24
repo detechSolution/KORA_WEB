@@ -1,3 +1,15 @@
+/** Returns today's calendar date in Nepal as YYYY-MM-DD. */
+export function getNepalDateString(): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kathmandu",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
 /**
  * Builds a query string from an object of parameters
  * @param params - Object with query parameters (values can be string, number, boolean, null, or undefined)

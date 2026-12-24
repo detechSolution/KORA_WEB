@@ -8,6 +8,7 @@ import { useNotification } from "~/composables/use-notification";
 import { usePagination } from "~/composables/use-pagination";
 import { useAuthStore } from "~/stores/auth";
 import { useMemberStore } from "~/stores/member";
+import { getNepalDateString } from "~/utils/common";
 import { getApiErrorMessage, isApiError } from "~/utils/error";
 import { formatDate, formatPrice, formatShortDate } from "~/utils/format";
 import { IMAGES } from "~/utils/images";
@@ -333,8 +334,7 @@ const isFreezeActive = computed(() => {
 
   const startDay = toLocalDay(startsOn);
   const endDay = toLocalDay(endsOn);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = new Date(`${getNepalDateString()}T00:00:00`);
 
   return Number.isFinite(startDay)
     && Number.isFinite(endDay)
