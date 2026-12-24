@@ -4,8 +4,8 @@ import { ref } from "vue";
 import { getHttp } from "~/composables/use-api";
 import { useStorage } from "~/composables/use-storage";
 import { API_ENDPOINTS } from "~/config/constants";
+import { isApiError } from "~/utils/error";
 import { useCartStore } from "./cart";
-// import { isApiError } from "~/utils/error";
 
 // Cache duration: 5 minutes
 const AUTH_CHECK_INTERVAL = 5 * 60 * 1000;

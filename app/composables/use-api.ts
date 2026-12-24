@@ -72,7 +72,7 @@ function createHttpClient(config: HttpClientConfig) {
           const result = await response.json();
           const payload = result?.data ?? result;
           if (!payload?.accessToken)
-            return false;
+            throw new Error("Refresh response did not include an access token");
 
           const rememberMe = storage.isRemembered();
           storage.setAccessToken(
@@ -140,9 +140,13 @@ function createHttpClient(config: HttpClientConfig) {
         && endpoint !== API_ENDPOINTS.AUTH.SETUP_PASSWORD
         && endpoint !== API_ENDPOINTS.AUTH.REFRESH
         && endpoint !== API_ENDPOINTS.AUTH.LOGOUT
-        && await refreshAccessToken()
       ) {
-        return request<T>(endpoint, options, true);
+        // Only a 401 from the refresh endpoint proves that the login ended.
+        // Connection and server errors must propagate without marking the
+        // original request's 401 as an expired session.
+        const refreshed = await refreshAccessToken();
+        if (refreshed)
+          return request<T>(endpoint, options, true);
       }
 
       if (!response.ok) {
@@ -169,7 +173,11 @@ function createHttpClient(config: HttpClientConfig) {
         throw new Error("Request timeout");
       }
       if (isApiError(error)) {
-        if (error.status === 401 && endpoint !== API_ENDPOINTS.AUTH.LOGOUT) {
+        if (
+          error.status === 401
+          && endpoint !== API_ENDPOINTS.AUTH.LOGOUT
+          && endpoint !== API_ENDPOINTS.AUTH.REFRESH
+        ) {
           useAuthStore().setUnAuthorizedError(true);
         }
         const errorCode = (error.data?.code || "").toLowerCase();
