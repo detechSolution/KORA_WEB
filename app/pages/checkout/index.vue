@@ -217,6 +217,7 @@ async function handlePayNowClick() {
             ...(item.itemType === "spa" && {
               bookingDate: item.bookingDate,
               bookingTime: item.bookingTime,
+              roomType: item.roomPreference,
             }),
 
             ...(item.visitors?.length && {
