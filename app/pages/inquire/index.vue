@@ -14,7 +14,7 @@ definePageMeta({
 });
 
 useSeoMeta({
-  title: "Kora | Inquire For Residency",
+  title: "Kora | Feedback & Inquiry",
   description:
     "Connect with Kora to begin your residency inquiry and explore a more intentional way of living.",
 });

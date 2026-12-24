@@ -5,8 +5,8 @@ import { useNotification } from "./composables/use-notification";
 import { useAuthStore } from "./stores/auth";
 
 useSeoMeta({
-  title: "Kora | Web",
-  description: "Kora",
+  title: "Kora | Wellness Club",
+  description: "Classes, spa, recovery and memberships at KORA in Nepal.",
 });
 const toasterOptions = { position: "top-right" as const };
 const authStore = useAuthStore();

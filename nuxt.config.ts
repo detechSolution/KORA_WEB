@@ -1,11 +1,33 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   ssr: false,
+  runtimeConfig: {
+    public: {
+      apiBase: process.env.NUXT_PUBLIC_API_BASE_URL || "",
+      apiTimeout: process.env.NUXT_PUBLIC_API_TIMEOUT || "",
+      bookingEnabled: process.env.NUXT_PUBLIC_BOOKING_ENABLED || "false",
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || "https://koranepal.com",
+    },
+  },
   app: {
     head: {
-      title: "Kora | Web",
+      title: "Kora | Wellness Club",
       meta: [
-        { name: "description", content: "Kora wellness and membership" },
+        {
+          name: "description",
+          content: "Classes, spa, recovery and memberships at KORA in Nepal.",
+        },
+        { property: "og:title", content: "Kora | Wellness Club" },
+        {
+          property: "og:description",
+          content: "Classes, spa, recovery and memberships at KORA in Nepal.",
+        },
+        { property: "og:type", content: "website" },
+        {
+          property: "og:image",
+          content: `${(process.env.NUXT_PUBLIC_SITE_URL || "https://koranepal.com").replace(/\/$/, "")}/images/kora-share.jpg`,
+        },
+        { name: "twitter:card", content: "summary_large_image" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
       ],
       htmlAttrs: {
@@ -36,14 +58,6 @@ export default defineNuxtConfig({
 
   icon: {
     provider: "iconify",
-  },
-
-  runtimeConfig: {
-    public: {
-      apiBase: process.env.NUXT_PUBLIC_API_BASE_URL || "",
-      apiTimeout: process.env.NUXT_PUBLIC_API_TIMEOUT || "",
-      bookingEnabled: process.env.NUXT_PUBLIC_BOOKING_ENABLED || "false",
-    },
   },
 
   eslint: {
