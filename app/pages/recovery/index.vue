@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import useScreen from "~/composables/use-screen";
 import { IMAGES } from "~/utils/images";
 
 const faqs = [
@@ -43,6 +44,8 @@ useSeoMeta({
   description:
     "Kora's recovery spaces are thoughtfully designed environments that support rest, restoration, and mindful well-being.",
 });
+
+const { isMobile } = useScreen();
 </script>
 
 <template>
@@ -387,6 +390,10 @@ useSeoMeta({
           </tbody>
         </table>
       </div>
+
+      <p v-if="isMobile" class="mt-3 text-xs text-muted-foreground">
+        Swipe sideways to view the full buyout comparison.
+      </p>
 
       <div
         class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-center gap-4 mt-12 relative z-10"

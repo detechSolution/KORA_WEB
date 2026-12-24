@@ -418,7 +418,7 @@ onUnmounted(() => {
                         <span>{{ formatDate(item.bookingDate) }}</span>
                         <span
                           v-if="item.itemType === 'membership' && item.validTo"
-                        >– {{ item.validTo }}</span>
+                        >– {{ formatDate(item.validTo) }}</span>
                       </div>
                       <div
                         v-if="item.bookingTime"

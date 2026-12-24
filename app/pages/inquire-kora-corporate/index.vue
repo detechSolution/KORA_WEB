@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import useScreen from "~/composables/use-screen";
 import { IMAGES } from "~/utils/images";
 
 definePageMeta({
@@ -13,6 +14,7 @@ useSeoMeta({
 
 const inquiryOpen = ref(false);
 const inquiryInterest = ref("");
+const { isMobile } = useScreen();
 
 const executiveBenefits = [
   ["Exclusive Allocation", "Part of KORA’s strictly capped 50-member Corporate Charter"],
@@ -147,7 +149,7 @@ function openInquiry(interest = "") {
           </tbody>
         </table>
       </div>
-      <p class="mt-3 text-xs text-muted-foreground">
+      <p v-if="isMobile" class="mt-3 text-xs text-muted-foreground">
         Swipe sideways to view the full membership comparison.
       </p>
 
@@ -230,7 +232,7 @@ function openInquiry(interest = "") {
             </tbody>
           </table>
         </div>
-        <p class="mt-3 text-xs text-muted-foreground">
+        <p v-if="isMobile" class="mt-3 text-xs text-muted-foreground">
           Swipe sideways to view all bundle details.
         </p>
       </div>
@@ -293,7 +295,7 @@ function openInquiry(interest = "") {
           </tbody>
         </table>
       </div>
-      <p class="mt-3 text-xs text-muted-foreground">
+      <p v-if="isMobile" class="mt-3 text-xs text-muted-foreground">
         Swipe sideways to view the full buyout comparison.
       </p>
       <div class="mt-8">
