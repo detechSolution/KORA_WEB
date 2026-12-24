@@ -75,7 +75,7 @@ const activeDiscount = computed(() => {
     | "cafe"
     | "salon";
   const memberBenefits = getMembershipBenefits(userDetail.value, sessionDateStr);
-  return memberBenefits.member[type] ?? 0;
+  return memberBenefits.guest[type] ?? 0;
 });
 const pricing = computed(() =>
   calculatePrice({

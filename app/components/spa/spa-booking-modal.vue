@@ -544,8 +544,10 @@ watch(
                             {{ duration.duration }} {{ duration.timeUnit }}
                           </span>
                         </div>
-                        <p class="text-3xl font-medium text-foreground mt-3">
-                          <span class="text-2xl">NPR </span>{{ duration.price }}
+                        <p class="text-2xl font-sans text-foreground mt-3"
+                           :class="state.selectedSpa?.id === duration.id && 'text-white'"
+                        >
+                          <span>NPR </span>{{ duration.price }}
                         </p>
                       </div>
                     </div>

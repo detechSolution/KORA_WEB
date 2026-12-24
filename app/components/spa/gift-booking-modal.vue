@@ -70,7 +70,7 @@ const state = reactive({
 const activeDiscount = computed(() => {
   const bookingDateStr = state.selectedDate?.toString?.();
   const memberBenefits = getMembershipBenefits(userDetail.value, bookingDateStr);
-  return memberBenefits.member.spa ?? 0;
+  return memberBenefits.guest.spa ?? 0;
 });
 
 const steps = [
@@ -265,7 +265,7 @@ watch(
     class="dark:bg-nirvana-mist"
     @close="close"
   >
-    <div class="p-6 md:p-12">
+    <div class="p-4">
       <base-form-stepper
         :steps="steps"
         :current-step="currentStep"
@@ -353,11 +353,11 @@ watch(
                       v-for="duration in item.prices"
                       :key="duration.id"
                       type="button"
-                      class="border rounded-xs p-4 text-left transition-colors cursor-pointer"
+                      class="border border-white/10 rounded-xs p-4 text-left transition-colors cursor-pointer"
                       :class="
                         state.selectedSpa?.id === duration.id
-                          ? 'border-primary bg-primary text-white'
-                          : 'border-border bg-[#c9a55a]/10 dark:bg-[#2A2722]'
+                          ? 'bg-primary-500 text-white dark:bg-primary'
+                          : 'bg-[#c9a55a]/10 dark:bg-[#2A2722]'
                       "
                       @click="
                         selectSpa({
@@ -368,16 +368,7 @@ watch(
                         })
                       "
                     >
-                      <span class="mb-4 flex h-28 items-center justify-center overflow-hidden rounded-xs bg-gradient-to-br from-[#f5efe4] via-[#e9dfce] to-[#d7c6aa]">
-                        <img
-                          :src="spa?.bannerUrl || `https://api.dicebear.com/9.x/bottts-neutral/svg?seed=${encodeURIComponent(item.name || 'Kora Spa')}&backgroundColor=f5efe4&radius=50`"
-                          :alt="spa?.bannerUrl ? item.name : ''"
-                          class="h-full w-full object-cover"
-                        >
-                      </span>
-                      <span v-if="!spa?.bannerUrl" class="sr-only">{{ item.name }}</span>
-                      <span class="block font-serif text-lg">{{ item.name }}</span>
-                      <span class="flex items-center gap-2 text-sm"><UIcon name="i-lucide-clock" class="h-3.5 w-3.5" />{{
+                      <span class="flex items-center gap-2 text-sm uppercase"><UIcon name="i-lucide-clock" class="h-3.5 w-3.5" />{{
                         duration.duration
                       }}
                         {{ duration.timeUnit }}</span>
@@ -440,8 +431,8 @@ watch(
                     class="border py-3 text-center text-sm transition-colors cursor-pointer"
                     :class="
                       state.selectedTime === time.time
-                        ? 'border-primary bg-primary text-white'
-                        : 'border-border hover:border-primary'
+                        ? 'border-primary-500 bg-primary-700 text-white cursor-pointer'
+                        : 'border-stone-200 dark:border-border dark:text-white hover:border-primary-500 cursor-pointer'
                     "
                     @click="selectTime(time.time)"
                   >
