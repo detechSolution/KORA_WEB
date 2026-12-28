@@ -468,13 +468,13 @@ watch(
                 </p>
               </div>
               <div class="flex gap-1">
-                <UIcon name="i-lucide-user" class="w-3.5 h-3.5" />
+                <UIcon name="i-lucide-mail" class="w-3.5 h-3.5" />
                 <p class="text-xs text-secondary-500 mb-4">
                   {{ state.recipient.email }}
                 </p>
               </div>
-              <div class="flex gap-1">
-                <UIcon name="i-lucide-user" class="w-3.5 h-3.5" />
+              <div v-if="state.recipient.phone" class="flex gap-1">
+                <UIcon name="i-lucide-phone" class="w-3.5 h-3.5" />
                 <p class="text-xs text-secondary-500 mb-4">
                   {{ state.recipient.phone }}
                 </p>
