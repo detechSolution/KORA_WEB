@@ -11,7 +11,7 @@ export default defineNuxtRouteMiddleware(async (to, _from) => {
     if (to.meta.auth === true) {
       // If not authenticated, redirect to login
       if (!authStore.isAuthenticated) {
-        return navigateTo({ name: "login" });
+        return navigateTo({ name: "login", query: { redirect: to.fullPath } });
       }
       // Check page permission when meta.permission is set
       const permission = to.meta.permission as string | undefined;
