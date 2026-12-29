@@ -30,7 +30,7 @@ const emit = defineEmits(["close"]);
 
 const router = useRouter();
 const cartStore = useCartStore();
-const { error: showError, success } = useNotification();
+const { success } = useNotification();
 
 // Mandatory legal consent: the waiver must be accepted before a membership
 // can be added to cart or purchased.
@@ -43,7 +43,6 @@ function requireWaiver(): boolean {
     return true;
   }
   waiverError.value = true;
-  showError({ message: "Please read and accept the Medical & Liability Waiver to continue." });
   return false;
 }
 
