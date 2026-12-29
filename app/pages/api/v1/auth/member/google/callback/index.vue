@@ -71,8 +71,9 @@ onMounted(async () => {
     class="min-h-screen w-full flex items-center justify-center bg-[#151515] text-white"
   >
     <div v-if="loading" class="text-center">
-      <div
-        class="i-lucide-loader-2 animate-spin w-8 h-8 mx-auto mb-4 text-[#B59A6D]"
+      <UIcon
+        name="i-lucide-loader-2"
+        class="block animate-spin w-8 h-8 mx-auto mb-4 text-[#B59A6D]"
       />
       <p class="text-secondary-400 text-sm">
         Authenticating with Google...

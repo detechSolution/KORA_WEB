@@ -180,7 +180,7 @@ async function handleSignOut(): Promise<void> {
       <div class="w-full max-w-md mx-auto my-auto relative z-10">
         <div class="flex items-center gap-2 mb-3">
           <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#B59A6D]/20 text-[#B59A6D]">
-            <span class="i-lucide-mail-check w-4 h-4" />
+            <UIcon name="i-lucide-mail-check" class="w-4 h-4" />
           </span>
           <span class="text-xs uppercase tracking-wider text-[#B59A6D] font-medium">Verification Required</span>
         </div>
@@ -212,8 +212,8 @@ async function handleSignOut(): Promise<void> {
               :length="6"
               size="lg"
               :ui="{
-                root: 'flex items-center justify-center gap-4',
-                base: `bg-white dark:bg-transparent text-xl ring-secondary-50 dark:ring-secondary-700 focus:ring-1 focus:outline-none placeholder:text-secondary-300 rounded-xs h-12 w-12 text-center`,
+                root: 'flex items-center justify-start gap-2 sm:gap-4',
+                base: `bg-white dark:bg-transparent text-xl ring-secondary-50 dark:ring-secondary-700 focus:ring-1 focus:outline-none placeholder:text-secondary-300 rounded-xs h-12 w-10 sm:w-12 text-center`,
               }"
               @input="handleCodeInput"
             />
@@ -261,7 +261,7 @@ async function handleSignOut(): Promise<void> {
             to="/"
             class="hover:text-white transition-colors flex items-center gap-1"
           >
-            <span class="i-lucide-arrow-left w-3.5 h-3.5" />
+            <UIcon name="i-lucide-arrow-left" class="w-3.5 h-3.5" />
             Back to Home
           </NuxtLink>
 

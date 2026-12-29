@@ -531,8 +531,8 @@ function goBackToLogin(): void {
                 :length="6"
                 size="lg"
                 :ui="{
-                  root: 'flex items-center justify-center gap-4',
-                  base: `bg-white dark:bg-transparent text-xl ring-secondary-50 dark:ring-secondary-700 focus:ring-1 focus:outline-none placeholder:text-secondary-300 rounded-xs h-12 w-12 text-center`,
+                  root: 'flex items-center justify-start gap-2 sm:gap-4',
+                  base: `bg-white dark:bg-transparent text-xl ring-secondary-50 dark:ring-secondary-700 focus:ring-1 focus:outline-none placeholder:text-secondary-300 rounded-xs h-12 w-10 sm:w-12 text-center`,
                 }"
                 @input="handleVerifyCodeInput"
               />
@@ -580,7 +580,7 @@ function goBackToLogin(): void {
             class="mt-6 text-xs text-secondary-400 hover:text-white transition-colors flex items-center gap-1 mx-auto"
             @click="goBackToLogin"
           >
-            <span class="i-lucide-arrow-left w-3 h-3" />
+            <UIcon name="i-lucide-arrow-left" class="w-3 h-3" />
             Back to login
           </button>
         </template>
