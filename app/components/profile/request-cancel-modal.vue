@@ -66,7 +66,7 @@ const perTicketPaidAmount = computed(() => {
 });
 
 const selectedPaidAmount = computed(() =>
-  Math.round(perTicketPaidAmount.value * selectedQuantity.value),
+  Math.round(perTicketPaidAmount.value * selectedQuantity.value * 100) / 100,
 );
 
 const keepButtonLabel = computed(() =>

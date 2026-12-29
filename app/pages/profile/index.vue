@@ -369,11 +369,11 @@ function resolveBookingDisplayAmount(
     return totalAmount;
   if (isCancelledTab) {
     if (cancelledCount > 0 && cancelledCount < quantity)
-      return Math.round((totalAmount * cancelledCount) / quantity);
+      return Math.round((totalAmount * cancelledCount * 100) / quantity) / 100;
     return totalAmount;
   }
   if (activeCount < quantity)
-    return Math.round((totalAmount * activeCount) / quantity);
+    return Math.round((totalAmount * activeCount * 100) / quantity) / 100;
   return totalAmount;
 }
 
@@ -504,7 +504,7 @@ const filteredBookings = computed<Booking[]>(() => {
       const quantityCancelled = item.quantityCancelled ?? 0;
       const remainingQuantity = item.remainingQuantity ?? Math.max(0, quantity - quantityCancelled);
       const totalAmount = item.totalAmount !== undefined ? item.totalAmount : b.amount;
-      const unitAmount = item.unitAmount ?? (quantity > 0 ? Math.round(totalAmount / quantity) : totalAmount);
+      const unitAmount = item.unitAmount ?? (quantity > 0 ? Math.round((totalAmount * 100) / quantity) / 100 : totalAmount);
       const currency = item.currency || b.currency || "NPR";
       const displayAmount = resolveBookingDisplayAmount(
         totalAmount,
