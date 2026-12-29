@@ -392,7 +392,7 @@ const { isMobile } = useScreen();
       </div>
 
       <p v-if="isMobile" class="mt-3 text-xs text-muted-foreground">
-        Swipe sideways to view the full buyout comparison.
+        Swipe sideways to view the full table.
       </p>
 
       <div
