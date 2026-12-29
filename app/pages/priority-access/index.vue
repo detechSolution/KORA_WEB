@@ -13,8 +13,8 @@ useSeoMeta({
 
 const interests = [
   { label: "Founding Membership", value: "Founding Membership" },
-  { label: "Movement & Strength", value: "Movement & Gym" },
-  { label: "Thermal Recovery & Pool", value: "Recovery Axis" },
+  { label: "Movement & Strength", value: "Movement & Strength" },
+  { label: "Thermal Recovery & Pool", value: "Thermal Recovery & Pool" },
   { label: "Yoga & Breathwork", value: "Yoga & Breathwork" },
   { label: "Spa & Bodywork", value: "Spa & Bodywork" },
   { label: "Private Coaching / PT", value: "Private Coaching / PT" },
@@ -193,7 +193,7 @@ async function submitSignup() {
           <base-input
             v-model="form.whatsappNumber"
             name="whatsappNumber"
-            label="WhatsApp Number *"
+            label="WhatsApp Number"
             type="tel"
             autocomplete="tel"
             placeholder="+977 98XXXXXXXX"
