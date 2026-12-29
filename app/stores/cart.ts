@@ -11,6 +11,8 @@ export const useCartStore = defineStore("cart", () => {
   const isApplyingPromo = ref<boolean>(false);
   const promoError = ref<string | null>(null);
   const isPromoValid = ref<boolean>(false);
+  // Items that checkout ticks by default. Empty = tick everything.
+  const checkoutItemIds = ref<string[]>([]);
   // const cartCount = computed(() =>
   //   cartItems.value.reduce((total, item) => {
   //     const visitorsCount = item.visitors?.length > 0 ? item.visitors.length : 1;
@@ -30,6 +32,13 @@ export const useCartStore = defineStore("cart", () => {
       }
     }
 
+    try {
+      checkoutItemIds.value = JSON.parse(sessionStorage.getItem("checkoutItemIds") || "[]");
+    }
+    catch {
+      checkoutItemIds.value = [];
+    }
+
     watch(
       cartItems,
       (newVal) => {
@@ -39,12 +48,18 @@ export const useCartStore = defineStore("cart", () => {
     );
   }
 
-  const addToCart = (item: any) => {
+  const setCheckoutItemIds = (ids: string[]) => {
+    checkoutItemIds.value = ids;
+    sessionStorage.setItem("checkoutItemIds", JSON.stringify(ids));
+  };
+
+  const addToCart = (item: any): string => {
     const cartItem = {
       ...item,
       cartId: Date.now() + Math.random().toString(36).substring(2, 9),
     };
     cartItems.value.push(cartItem);
+    return cartItem.cartId;
   };
 
   const removePromoCode = () => {
@@ -100,6 +115,8 @@ export const useCartStore = defineStore("cart", () => {
     isApplyingPromo,
     isPromoValid,
     promoError,
+    checkoutItemIds,
+    setCheckoutItemIds,
     addToCart,
     removeItem,
     applyPromoCode,

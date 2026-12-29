@@ -323,7 +323,7 @@ function addToCart() {
 }
 
 function proceedToCheckout() {
-  cartStore.addToCart(spaItem.value);
+  cartStore.setCheckoutItemIds([cartStore.addToCart(spaItem.value)]);
   success({ message: "Item added to cart successfully!" });
   router.push("/checkout");
   close();

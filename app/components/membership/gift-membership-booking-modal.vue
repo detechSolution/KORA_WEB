@@ -151,7 +151,7 @@ function addToCart() {
 function proceedToCheckout() {
   if (!requireWaiver())
     return;
-  cartStore.addToCart(membershipItem.value);
+  cartStore.setCheckoutItemIds([cartStore.addToCart(membershipItem.value)]);
   close();
   router.push("/checkout");
 }

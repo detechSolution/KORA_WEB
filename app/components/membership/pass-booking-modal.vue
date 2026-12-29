@@ -182,7 +182,7 @@ function addToCart() {
 function proceedToCheckout() {
   if (!requireWaiver())
     return;
-  cartStore.addToCart(passItem.value);
+  cartStore.setCheckoutItemIds([cartStore.addToCart(passItem.value)]);
   close();
   router.push("/checkout");
 }
