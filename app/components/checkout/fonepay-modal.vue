@@ -458,8 +458,8 @@ watch(
       if (typeof document !== "undefined") {
         document.removeEventListener("visibilitychange", handleVisibilityChange);
       }
+      // The connection ends at once, resetState runs when the window is fully closed.
       cleanupSession();
-      resetState();
     }
   },
   { immediate: true },
@@ -537,7 +537,6 @@ async function confirmClose() {
     }
   }
   cleanupSession();
-  resetState();
   emit("close");
 }
 </script>
@@ -550,6 +549,7 @@ async function confirmClose() {
     :dismissible="false"
     :show-close="!showCancelConfirm && !isVerifying"
     @close="requestClose"
+    @closed="resetState"
   >
     <div class="fp-modal">
       <div

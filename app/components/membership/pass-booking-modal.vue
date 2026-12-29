@@ -139,11 +139,15 @@ async function validateCurrentStep(): Promise<boolean> {
   }
 }
 
-function close() {
+// Runs when the window is fully closed, so nothing changes while it closes.
+function reset() {
   currentStep.value = 0;
   resetGuests();
   waiverAccepted.value = false;
   waiverError.value = false;
+}
+
+function close() {
   emit("close");
 }
 
@@ -172,6 +176,9 @@ function nextStep() {
 }
 
 function addToCart() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   if (!requireWaiver())
     return;
   cartStore.addToCart(passItem.value);
@@ -180,6 +187,9 @@ function addToCart() {
 }
 
 function proceedToCheckout() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   if (!requireWaiver())
     return;
   cartStore.setCheckoutItemIds([cartStore.addToCart(passItem.value)]);
@@ -197,6 +207,7 @@ function proceedToCheckout() {
     :dismissible="true"
     class="dark:bg-nirvana-mist"
     @close="close"
+    @closed="reset"
   >
     <div class="p-4 md:p-6">
       <!-- Step Indicators -->

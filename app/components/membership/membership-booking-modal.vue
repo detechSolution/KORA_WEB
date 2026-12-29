@@ -93,13 +93,20 @@ const membershipItem = computed(() => ({
   waiverAcceptedAt: new Date().toISOString(),
 }));
 
-function close() {
+// Runs when the window is fully closed, so nothing changes while it closes.
+function reset() {
   waiverAccepted.value = false;
   waiverError.value = false;
+}
+
+function close() {
   emit("close");
 }
 
 function addToCart() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   if (!requireWaiver())
     return;
   cartStore.addToCart(membershipItem.value);
@@ -108,6 +115,9 @@ function addToCart() {
 }
 
 function proceedToCheckout() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   if (!requireWaiver())
     return;
   cartStore.setCheckoutItemIds([cartStore.addToCart(membershipItem.value)]);
@@ -125,6 +135,7 @@ function proceedToCheckout() {
     :dismissible="true"
     class="dark:bg-nirvana-mist"
     @close="close"
+    @closed="reset"
   >
     <div class="p-6 md:p-12">
       <div class="mb-8 mt-4">
