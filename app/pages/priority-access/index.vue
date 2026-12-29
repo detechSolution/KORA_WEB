@@ -43,6 +43,11 @@ function toggleInterest(value: string) {
 async function submitSignup() {
   if (loading.value)
     return;
+  // The browser accepts endings like ".com›" and converts them to ".xn--…".
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(form.email.trim())) {
+    errorMessage.value = "Please check your email address.";
+    return;
+  }
   const whatsappNumber = form.whatsappNumber.trim();
   const phoneDigits = whatsappNumber.replace(/\D/g, "");
   if (
@@ -66,6 +71,8 @@ async function submitSignup() {
       interests: selectedInterests.value,
     });
     submitted.value = true;
+    // On phones the confirmation text is above the form.
+    window.scrollTo({ top: 0 });
   }
   catch (error) {
     errorMessage.value = getApiErrorMessage(
@@ -127,7 +134,7 @@ async function submitSignup() {
           Thank you, {{ firstName }}. We have saved your place for
           <strong class="font-semibold text-foreground">Founding Member Priority Access</strong>. When KORA opens its doors in Hattigauda, we will send your private
           invitation and
-          <strong class="font-semibold">One-Day Privilege Pass</strong>
+          <strong class="font-semibold text-foreground">One-Day Privilege Pass</strong>
           directly to your WhatsApp and email so you can visit, sit with us, and
           experience the sanctuary first.
         </p>
@@ -136,21 +143,13 @@ async function submitSignup() {
       <section class="border border-border bg-card/70 p-5 shadow-sm sm:p-8">
         <div
           v-if="submitted"
-          class="flex min-h-80 flex-col items-center justify-center text-center"
+          class="flex flex-col items-center py-6 lg:min-h-80 lg:py-0 justify-center text-center"
         >
           <span
             class="flex size-14 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary-700"
           >
             <UIcon name="i-lucide-check" class="size-7" />
           </span>
-          <h2 class="mt-6 font-serif text-2xl">
-            You’re on the List.
-          </h2>
-          <p class="mt-3 max-w-md text-sm leading-6 text-muted-foreground">
-            Your Founding Member Priority Access request is saved. We’ll send
-            your invitation and One-Day Privilege Pass to your WhatsApp and
-            email when the sanctuary is ready to welcome you.
-          </p>
           <base-button to="/" class="mt-8 justify-center px-8">
             RETURN TO KORA
           </base-button>
@@ -190,16 +189,21 @@ async function submitSignup() {
               class="founder-input"
             >
           </div>
-          <base-input
-            v-model="form.whatsappNumber"
-            name="whatsappNumber"
-            label="WhatsApp Number"
-            type="tel"
-            autocomplete="tel"
-            placeholder="+977 98XXXXXXXX"
-            leading-icon="i-lucide-phone"
-            required
-          />
+          <div>
+            <label
+              for="founder-whatsapp"
+              class="mb-2 block text-xs font-medium"
+            >WhatsApp Number <span class="text-destructive">*</span></label>
+            <input
+              id="founder-whatsapp"
+              v-model="form.whatsappNumber"
+              required
+              type="tel"
+              autocomplete="tel"
+              placeholder="+977 98XXXXXXXX"
+              class="founder-input"
+            >
+          </div>
           <fieldset>
             <legend class="mb-2 text-xs font-medium">
               What draws you to KORA?
