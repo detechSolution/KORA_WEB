@@ -407,7 +407,15 @@ const user = computed(() => {
     initials: profileData.value?.initials || "",
     email: profileData.value?.email || "",
     phone: profileData.value?.phoneNumber || "",
-    memberSince: formatDate(profileData.value?.memberSince ?? ""),
+    // memberSince is a full timestamp: always show the Nepal date.
+    memberSince: profileData.value?.memberSince
+      ? new Date(profileData.value.memberSince).toLocaleDateString("en-US", {
+          timeZone: "Asia/Kathmandu",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })
+      : "",
     isMember: membershipData.value?.isActive || false,
     membership: {
       hasPlan: Boolean(
