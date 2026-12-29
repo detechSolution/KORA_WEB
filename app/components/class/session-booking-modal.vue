@@ -52,10 +52,9 @@ watch(
   },
 );
 
-// Convert session date to YYYY-MM-DD for validity checks.
-// session.sessionDate may be a Date object or ISO string.
-const sessionDateStr = new Date(props.session.sessionDate)
-  .toLocaleDateString("en-CA");
+// The server sends the session date as YYYY-MM-DD (Nepal date). Use it as it is:
+// converting it would give the day before on devices west of UTC.
+const sessionDateStr = String(props.session.sessionDate).slice(0, 10);
 
 // Pass the actual session date so discounts are only applied when the
 // membership/pass is valid ON THE SERVICE DATE, not just today.

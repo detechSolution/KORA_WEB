@@ -63,9 +63,8 @@ const recipientSchema = z.object({
 
 // Gift bookings only honour membership discounts — pass benefits are
 // personal to the pass holder and do not transfer to gift recipients.
-const sessionDateStr = new Date(props.session.sessionDate).toLocaleDateString(
-  "en-CA",
-);
+// The server sends the session date as YYYY-MM-DD (Nepal date), use it as it is.
+const sessionDateStr = String(props.session.sessionDate).slice(0, 10);
 const activeDiscount = computed(() => {
   const type = props.session.type as
     | "class"
