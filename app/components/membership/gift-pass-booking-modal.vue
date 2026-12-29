@@ -34,7 +34,7 @@ const emit = defineEmits<{
 
 const router = useRouter();
 const cartStore = useCartStore();
-const { error: showError, success } = useNotification();
+const { success } = useNotification();
 const formRef = ref<InstanceType<typeof UForm> | null>(null);
 const currentStep = ref(0);
 const waiverAccepted = ref(false);
@@ -96,7 +96,6 @@ function requireWaiver(): boolean {
     return true;
   }
   waiverError.value = true;
-  showError({ message: "Please read and accept the Terms & Policy and Medical & Liability Waiver to continue." });
   return false;
 }
 
