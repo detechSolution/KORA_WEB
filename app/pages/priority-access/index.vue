@@ -60,6 +60,11 @@ async function submitSignup() {
       = "Enter a valid WhatsApp number with its country code, for example +977 980-123-4567.";
     return;
   }
+  // Nepal mobile numbers: 10 digits after 977, starting with 9.
+  if (phoneDigits.startsWith("977") && !/^9779\d{9}$/.test(phoneDigits)) {
+    errorMessage.value = "Please check your WhatsApp number.";
+    return;
+  }
 
   loading.value = true;
   errorMessage.value = "";
