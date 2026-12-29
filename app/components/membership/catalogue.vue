@@ -72,6 +72,14 @@ const hasActivePass = computed(() => {
   return !!passes?.id;
 });
 
+const activeReason = computed(() => {
+  if (hasMembership.value)
+    return "You already have an active membership.";
+  return activePeriod.value === "PASSES"
+    ? "You already have a pass. You can get a new one after it ends."
+    : "You already have a pass. To join now, please contact reception.";
+});
+
 const membershipPlans = computed(() => {
   const period = activePeriod.value.toLowerCase();
 
@@ -426,22 +434,18 @@ onMounted(async () => {
         </div>
 
         <div class="mt-6 pt-4">
-          <UTooltip
-            v-if="!gifting && bookingEnabled && (hasMembership || hasActivePass)"
-            :delay-duration="0"
-            text="Membership / Pass is already active"
-            class="block w-full"
-          >
-            <div class="w-full">
-              <base-button
-                variant="outline"
-                class="w-full pointer-events-none"
-                disabled
-              >
-                {{ gifting ? "Gift This Membership" : "BEGIN NOW" }}
-              </base-button>
-            </div>
-          </UTooltip>
+          <div v-if="!gifting && bookingEnabled && (hasMembership || hasActivePass)">
+            <base-button
+              variant="outline"
+              class="w-full pointer-events-none"
+              disabled
+            >
+              BEGIN NOW
+            </base-button>
+            <p class="mt-3 text-center text-balance text-xs text-muted-foreground">
+              {{ activeReason }}
+            </p>
+          </div>
           <base-button
             v-else-if="gifting || bookingEnabled"
             variant="outline"
@@ -509,22 +513,18 @@ onMounted(async () => {
         </div>
 
         <div class="mt-4">
-          <UTooltip
-            v-if="!gifting && bookingEnabled && (hasMembership || hasActivePass)"
-            :delay-duration="0"
-            text="Membership / Pass is already active"
-            class="block w-full"
-          >
-            <div class="w-full">
-              <base-button
-                variant="outline"
-                class="w-full pointer-events-none"
-                disabled
-              >
-                {{ gifting ? "Gift This Pass" : "BEGIN NOW" }}
-              </base-button>
-            </div>
-          </UTooltip>
+          <div v-if="!gifting && bookingEnabled && (hasMembership || hasActivePass)">
+            <base-button
+              variant="outline"
+              class="w-full pointer-events-none"
+              disabled
+            >
+              BEGIN NOW
+            </base-button>
+            <p class="mt-3 text-center text-balance text-xs text-muted-foreground">
+              {{ activeReason }}
+            </p>
+          </div>
           <base-button
             v-else-if="gifting || bookingEnabled"
             variant="outline"
