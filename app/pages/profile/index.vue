@@ -778,7 +778,7 @@ onMounted(async () => {
           <div v-if="activeSidebarTab === 'info'" class="flex flex-col gap-10">
             <!-- Email Verification Pending Notice -->
             <div
-              v-if="authStore.user.isEmailVerified === false"
+              v-if="authStore.isAuthenticated && authStore.user.isEmailVerified === false"
               class="bg-white dark:bg-[#1b1815] border border-border rounded-sm p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
             >
               <div class="flex items-start md:items-center gap-4">
@@ -1041,7 +1041,7 @@ onMounted(async () => {
                           EMAIL ADDRESS
                         </label>
                         <button
-                          v-if="authStore.user.isEmailVerified === false"
+                          v-if="authStore.isAuthenticated && authStore.user.isEmailVerified === false"
                           type="button"
                           class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-xs bg-amber-500/15 text-amber-400 border border-amber-500/30 cursor-pointer hover:bg-amber-500/25 transition-colors"
                           @click="isVerifyModalOpen = true"
@@ -1049,7 +1049,7 @@ onMounted(async () => {
                           Verify Now
                         </button>
                         <span
-                          v-else
+                          v-else-if="authStore.isAuthenticated"
                           class="text-[10px] uppercase font-medium tracking-wider text-emerald-400 flex items-center gap-1"
                         >
                           <UIcon name="i-lucide-check-circle" class="w-3 h-3" />

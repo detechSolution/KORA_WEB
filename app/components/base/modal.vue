@@ -27,6 +27,8 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   (e: "close", value: boolean): void;
+  /** The closing animation is finished: the place to clear a form. */
+  (e: "closed"): void;
 }>();
 
 const isOpen = computed({
@@ -74,6 +76,7 @@ const ui = computed(() => {
     :fullscreen="fullscreen"
     :ui="ui"
     transition
+    @after:leave="emit('closed')"
   >
     <template #title>
       {{ props.title }}

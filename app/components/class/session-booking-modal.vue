@@ -130,6 +130,9 @@ const bookingItem = computed(() => ({
 }));
 
 function addToCart() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   for (let i = 0; i < quantity.value; i++) {
     cartStore.addToCart(bookingItem.value);
   }
@@ -138,6 +141,9 @@ function addToCart() {
 }
 
 function proceedToCheckout() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   const ids: string[] = [];
   for (let i = 0; i < quantity.value; i++) {
     ids.push(cartStore.addToCart(bookingItem.value));
@@ -147,8 +153,12 @@ function proceedToCheckout() {
   close();
 }
 
-function close() {
+// Runs when the window is fully closed, so nothing changes while it closes.
+function reset() {
   quantity.value = 1;
+}
+
+function close() {
   emit("close");
 }
 </script>
@@ -162,6 +172,7 @@ function close() {
     :dismissible="true"
     class="dark:bg-nirvana-mist"
     @close="close"
+    @closed="reset"
   >
     <div class="p-4 md:p-6">
       <div class="flex flex-col">

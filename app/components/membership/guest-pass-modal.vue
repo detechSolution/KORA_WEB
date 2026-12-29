@@ -15,7 +15,7 @@ type Guest = {
   guestEmail: string;
 };
 
-defineProps({
+const props = defineProps({
   isOpen: {
     type: Boolean,
     required: true,
@@ -107,6 +107,7 @@ function previousStep() {
   currentStep.value = 0;
 }
 
+// Runs when the window is fully closed, so nothing changes while it closes.
 function reset() {
   currentStep.value = 0;
   isSubmitting.value = false;
@@ -115,11 +116,13 @@ function reset() {
 }
 
 function close() {
-  reset();
   emit("close");
 }
 
 async function createGuestPass() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   const isValid = await validateCurrentStep();
   if (!isValid)
     return;
@@ -151,8 +154,6 @@ async function createGuestPass() {
         "Failed to create guest pass. Please try again.",
       ),
     });
-  }
-  finally {
     isSubmitting.value = false;
   }
 }
@@ -167,6 +168,7 @@ async function createGuestPass() {
     :dismissible="true"
     class="dark:bg-nirvana-mist"
     @close="close"
+    @closed="reset"
   >
     <div class="p-6 md:p-10">
       <!-- Stepper -->
