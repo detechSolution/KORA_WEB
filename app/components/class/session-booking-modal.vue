@@ -138,9 +138,11 @@ function addToCart() {
 }
 
 function proceedToCheckout() {
+  const ids: string[] = [];
   for (let i = 0; i < quantity.value; i++) {
-    cartStore.addToCart(bookingItem.value);
+    ids.push(cartStore.addToCart(bookingItem.value));
   }
+  cartStore.setCheckoutItemIds(ids);
   router.push("/checkout");
   close();
 }

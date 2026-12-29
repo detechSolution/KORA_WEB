@@ -218,7 +218,7 @@ function addToCart() {
 }
 
 function proceedToCheckout() {
-  cartStore.addToCart(spaItem.value);
+  cartStore.setCheckoutItemIds([cartStore.addToCart(spaItem.value)]);
   close();
   router.push("/checkout");
 }

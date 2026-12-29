@@ -151,7 +151,7 @@ function addToCart() {
 }
 
 function proceedToCheckout() {
-  cartStore.addToCart(bookingItem.value);
+  cartStore.setCheckoutItemIds([cartStore.addToCart(bookingItem.value)]);
   close();
   router.push("/checkout");
 }

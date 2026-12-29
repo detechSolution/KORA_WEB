@@ -50,6 +50,7 @@ function handleRemoveItem() {
 }
 
 function handleProceedToCheckout() {
+  cartStore.setCheckoutItemIds([]);
   router.push("/checkout");
   close();
 }

@@ -30,7 +30,23 @@ const { error: showError } = useNotification();
 
 const cartItems = computed(() => cartStore.cartItems);
 
-const selectedItemIds = ref<string[]>([]);
+// Coming from a booking window: tick only what was just booked.
+// Opened from the cart (or no information): tick everything.
+function getDefaultSelection(): string[] {
+  const all = cartItems.value.map(item => item.cartId);
+  const justBooked = cartStore.checkoutItemIds.filter(id => all.includes(id));
+  return justBooked.length > 0 ? justBooked : all;
+}
+
+const selectedItemIds = ref<string[]>(getDefaultSelection());
+
+// A removed item must not stay selected.
+watch(cartItems, (items) => {
+  selectedItemIds.value = selectedItemIds.value.filter(id =>
+    items.some(item => item.cartId === id),
+  );
+});
+
 const colorMode = useColorMode();
 const isDark = computed(() => colorMode.value === "dark");
 const logoSrc = computed(() =>
@@ -80,7 +96,8 @@ const subtotal = computed(() => {
 
 const step = ref(1);
 // const inputPromoCode = ref("");
-const paymentMethod = ref<PaymentProvider | null>(null);
+// Fonepay is preselected, as before.
+const paymentMethod = ref<PaymentProvider | null>("fonepay");
 const isRemoveItemModalOpen = ref(false);
 const selectedItemId = ref<string | "">("");
 const isFonepayModalOpen = ref(false);
