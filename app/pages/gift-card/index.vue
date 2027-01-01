@@ -66,7 +66,7 @@ function closeGiftPassModal() {
       aria-hidden="true"
     >
 
-    <header class="relative max-w-4xl mx-auto px-6 pt-12 md:py-24 text-center">
+    <header class="relative max-w-4xl mx-auto px-6 pt-12 pb-12 md:py-24 text-center">
       <p class="text-[10px] md:text-xs text-primary uppercase tracking-widest mb-6">
         Kora Gift Card
       </p>

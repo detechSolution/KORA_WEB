@@ -21,7 +21,7 @@ useSeoMeta({
       <class-header label="" title="Wellness">
         <div class="space-y-6">
           <p
-            class="text-muted-foreground font-light text-sm md:text-base leading-relaxed text-justify"
+            class="text-muted-foreground font-light text-sm md:text-base leading-relaxed sm:text-justify"
           >
             Exertion is only half the continuum. True vitality lies in the
             discipline of recovery. Conceived as a private architectural refuge
@@ -32,7 +32,7 @@ useSeoMeta({
             <strong class="text-foreground font-medium">NUAD THAI</strong>.
           </p>
           <p
-            class="text-muted-foreground font-light text-sm md:text-base leading-relaxed text-justify"
+            class="text-muted-foreground font-light text-sm md:text-base leading-relaxed sm:text-justify"
           >
             A singular ecosystem designed for those who measure life in peak
             experiences, restored energy, and intentional longevity.

@@ -55,7 +55,7 @@ useSeoMeta({
             Precision Movement. Uncompromised Recovery.
           </h2>
           <p
-            class="text-muted-foreground font-light text-sm md:text-base leading-relaxed text-justify"
+            class="text-muted-foreground font-light text-sm md:text-base leading-relaxed sm:text-justify"
           >
             KORA Performance Rehabilitation dismantles the boundary between
             reactive treatment and proactive optimization. We engineer tailored

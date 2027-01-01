@@ -56,7 +56,7 @@ const { isMobile } = useScreen();
     <div class="relative mb-16">
       <class-header label="" title="Recovery">
         <p
-          class="text-muted-foreground font-light text-sm md:text-base leading-relaxed text-justify"
+          class="text-muted-foreground font-light text-sm md:text-base leading-relaxed sm:text-justify"
         >
           Kora’s recovery spaces are thoughtfully designed environments that
           support rest, restoration, and overall well-being. Blending calming
