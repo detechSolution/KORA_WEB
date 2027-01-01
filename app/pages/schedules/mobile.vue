@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { CalendarDate } from "@internationalized/date";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useNotification } from "~/composables/use-notification";
 import { usePagination } from "~/composables/use-pagination";
 import { useSessionStore } from "~/stores/session";
 import { getNepalDateString } from "~/utils/common";
 import { getApiErrorMessage } from "~/utils/error";
 import { formatDate } from "~/utils/format";
-import { formatSessionLocation, getSessionPath } from "~/utils/session";
+import { formatSessionLocation, getQueryDate, getSessionPath } from "~/utils/session";
 
 type SessionType = "event" | "class" | "workshop";
 
@@ -45,9 +45,12 @@ const loading = ref(false);
 const sessionStore = useSessionStore();
 const { pagination } = usePagination(100);
 const { error: showError } = useNotification();
+const route = useRoute();
 const router = useRouter();
 
-const currentDate = new Date(`${getNepalDateString()}T00:00:00`);
+// Coming back from a session, the address holds the day it was opened from.
+const returnDate = getQueryDate(route.query.date);
+const currentDate = new Date(`${returnDate ?? getNepalDateString()}T00:00:00`);
 
 const displayedMonth = ref(
   new CalendarDate(currentDate.getFullYear(), currentDate.getMonth() + 1, 1),
@@ -120,7 +123,9 @@ async function getSessionsList() {
   }
 }
 
-function handleDetailSessionView(session: Session) {
+async function handleDetailSessionView(session: Session) {
+  // Keep the day in the address, so going back opens the same day.
+  await router.replace({ query: { ...route.query, date: session.sessionDate } });
   router.push(getSessionPath(session.name || session.title || "session", session.id));
 }
 
@@ -179,12 +184,12 @@ const filteredSessions = computed(() => {
 // The sessions are below the calendar: slide down to them after a day with
 // sessions is pressed. On an empty day the calendar stays in view.
 const sessionSection = ref<HTMLElement | null>(null);
-async function showSessions() {
+async function showSessions(smooth = true) {
   await nextTick();
   if (filteredSessions.value.length === 0)
     return;
   sessionSection.value?.scrollIntoView({
-    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    behavior: !smooth || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     block: "start",
   });
 }
@@ -260,6 +265,8 @@ watch(displayedMonth, async (newMonth, oldMonth) => {
 
 onMounted(async () => {
   await getSessionsList();
+  if (returnDate)
+    await showSessions(false);
 });
 </script>
 
@@ -320,7 +327,7 @@ onMounted(async () => {
           cellTrigger:
             'w-full rounded-none flex flex-col h-8 w-8 p-1 sm:h-12 sm:w-12 sm:p-2 border border-border data-[outside-view]:invisible data-[selected=true]:bg-primary-700 ',
         }"
-        @update:model-value="showSessions"
+        @update:model-value="showSessions()"
       >
         <template #day="{ day }">
           <div class="flex flex-col items-center justify-center w-full h-full">
