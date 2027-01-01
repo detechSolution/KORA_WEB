@@ -580,6 +580,16 @@ const filteredPasses = computed(() => {
   return passes.filter(p => p.status.toUpperCase() === activePassTab.value);
 });
 
+// With a membership or a pass no other pass can be bought (same rule as on the
+// Membership page), so the button is replaced by the reason.
+const noNewPassReason = computed(() => {
+  if (authStore.user?.membership?.membershipPlanId)
+    return "Your membership already includes what a pass offers.";
+  if (filteredPasses.value.length > 0)
+    return "You can get a new pass after this one ends.";
+  return "";
+});
+
 watch(activeTab, async () => {
   pagination.value.page = 1;
   await fetchBookings();
@@ -1239,12 +1249,16 @@ onMounted(async () => {
                   <UIcon name="i-lucide-ticket" class="w-4 h-4" />
                   MY PASSES
                 </h3>
-                <p class="text-sm text-stone-400 font-light">
-                  View and manage your active and past passes.
+                <p class="text-sm text-stone-500 dark:text-stone-400 font-light">
+                  View your active and upcoming passes.
+                </p>
+                <p v-if="noNewPassReason" class="mt-1 text-sm text-stone-500 dark:text-stone-400 font-light">
+                  {{ noNewPassReason }}
                 </p>
               </div>
               <base-button
-                :to="{ path: '/membership?tab=passes', query: { tab: 'passes' } }"
+                v-if="!noNewPassReason"
+                :to="{ path: '/membership', query: { tab: 'passes' } }"
               >
                 PURCHASE NEW PASS
               </base-button>
