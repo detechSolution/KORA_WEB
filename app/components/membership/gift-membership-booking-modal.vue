@@ -82,6 +82,8 @@ const formattedPrice = computed(() =>
   new Intl.NumberFormat("en-IN").format(price.value),
 );
 
+const overviewDetails = computed(() => getRecipientDetails(state.recipient));
+
 const membershipItem = computed(() => ({
   referenceId: props.option.id,
   membershipPlanId: props.option.membershipPlanId,
@@ -167,12 +169,12 @@ function proceedToCheckout() {
     class="dark:bg-nirvana-mist"
     @close="close"
   >
-    <div class="p-6 md:p-12">
+    <div class="p-4 md:p-6">
       <base-form-stepper
         :steps="steps"
         :current-step="currentStep"
         orientation="horizontal"
-        class="mb-8"
+        class="mb-4 sm:mb-8"
         @select="goToStep"
       />
 
@@ -234,7 +236,7 @@ function proceedToCheckout() {
           </div>
 
           <div v-else key="overview">
-            <div class="mb-8">
+            <div class="mb-6">
               <h2 class="text-3xl font-serif text-foreground mb-3">
                 Gift A Membership
               </h2>
@@ -243,75 +245,25 @@ function proceedToCheckout() {
               </p>
             </div>
 
-            <h3
-              class="text-[10px] font-bold tracking-widest uppercase text-[#A08860] mb-2"
-            >
-              GIFT BOOKING OVERVIEW
-            </h3>
-            <div class="flex gap-2 text-secondary-500">
-              <div class="flex gap-1">
-                <UIcon name="i-lucide-user" class="w-3.5 h-3.5" />
-                <p class="text-xs text-secondary-500 mb-4">
-                  {{ state.recipient.fullName }}
-                </p>
-              </div>
-              <div class="flex gap-1">
-                <UIcon name="i-lucide-mail" class="w-3.5 h-3.5" />
-                <p class="text-xs text-secondary-500 mb-4">
-                  {{ state.recipient.email }}
-                </p>
-              </div>
-              <div v-if="state.recipient.phone" class="flex gap-1">
-                <UIcon name="i-lucide-phone" class="w-3.5 h-3.5" />
-                <p class="text-xs text-secondary-500 mb-4">
-                  {{ state.recipient.phone }}
-                </p>
-              </div>
-            </div>
-
-            <div class="border-y border-border/40 py-4">
-              <h4 class="font-serif text-lg font-medium text-foreground mb-5">
-                Overview
-              </h4>
-              <div
-                class="flex justify-between items-center text-sm text-foreground"
-              >
-                <span>{{ membership.name }} - {{ frequency }}</span>
-                <span>NPR {{ formattedPrice }}</span>
-              </div>
-              <div
-                class="flex justify-between items-center border-t border-border/40 pt-4 mt-4 text-foreground"
-              >
-                <span class="font-serif font-bold text-2xl">Total</span>
-                <span class="font-number font-bold text-2xl">NPR {{ formattedPrice }}</span>
-              </div>
-            </div>
+            <base-booking-summary
+              :title="`${membership.name} - ${frequency}`"
+              :price="formattedPrice"
+              :total="formattedPrice"
+              :details="overviewDetails"
+            />
 
             <MembershipWaiverConsent
               v-model="waiverAccepted"
               :show-error="waiverError"
-              class="mt-6"
+              class="mt-5"
             />
 
-            <div class="flex flex-col sm:flex-row justify-between gap-4 mt-8">
-              <base-button variant="outline" @click="currentStep = 0">
-                Back
-              </base-button>
-              <div class="flex flex-col sm:flex-row gap-2 sm:gap-4">
-                <base-button
-                  class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none bg-[#1C1C1C] hover:bg-[#111111] dark:bg-black dark:hover:bg-[#111] text-white"
-                  @click="addToCart"
-                >
-                  Add To Cart
-                </base-button>
-                <base-button
-                  class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none bg-[#A08860] hover:bg-[#8c7550] text-white"
-                  @click="proceedToCheckout"
-                >
-                  Proceed To Checkout
-                </base-button>
-              </div>
-            </div>
+            <base-booking-actions
+              :sticky="false"
+              @back="currentStep = 0"
+              @add-to-cart="addToCart"
+              @checkout="proceedToCheckout"
+            />
           </div>
         </Transition>
       </UForm>

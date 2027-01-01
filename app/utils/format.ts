@@ -87,6 +87,26 @@ export function formatDate(date: DateInput, format?: string): string {
 }
 
 /**
+ * Formats a date with its weekday (e.g. "Monday, January 4, 2027").
+ */
+export function formatDateWithDay(date: DateInput): string {
+  if (!date)
+    return "";
+
+  const parsedDate = parseCalendarDate(date);
+
+  if (Number.isNaN(parsedDate.getTime()))
+    return "";
+
+  return parsedDate.toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+/**
  * Formats a date string or Date as short day-month-year (e.g. "26 Nov 2026").
  */
 export function formatShortDate(date: DateInput): string {

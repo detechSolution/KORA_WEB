@@ -80,6 +80,13 @@ const pricing = computed(() =>
   }),
 );
 
+const overviewDetails = computed(() => [
+  {
+    icon: "i-lucide-calendar",
+    text: `Starts on ${formatDateWithDay(formatDate(state.date, "YYYY-MM-DD"))}`,
+  },
+]);
+
 const passItem = computed(() => ({
   referenceId: props.pass.id,
   title: props.pass.name,
@@ -215,7 +222,7 @@ function proceedToCheckout() {
         :steps="steps"
         :current-step="currentStep"
         orientation="horizontal"
-        class="mb-8"
+        class="mb-4 sm:mb-8"
         @select="goToStep"
       />
 
@@ -273,87 +280,42 @@ function proceedToCheckout() {
             key="step3"
             class="flex flex-col"
           >
-            <div class="mb-8">
+            <div class="mb-6">
               <h2 class="text-3xl font-serif text-foreground mb-3">
                 Review Your Booking
               </h2>
               <p class="text-xs text-[#A08860]">
-                Please check your pass booking details before confirming
+                Please check the details before you go on.
               </p>
             </div>
 
-            <h3
-              class="text-[10px] font-bold tracking-widest uppercase text-[#A08860] mb-4"
+            <base-booking-summary
+              :title="pass.name"
+              :price="formatPrice(pricing.subtotal)"
+              :total="formatPrice(pricing.finalPrice)"
+              :details="overviewDetails"
             >
-              BOOKING OVERVIEW
-            </h3>
-
-            <div class="border-t border-border/40 pt-6">
-              <h4 class="font-serif text-lg font-medium text-foreground mb-6">
-                Overview
-              </h4>
-
-              <div class="flex flex-col gap-4 mb-6">
-                <div
-                  class="flex justify-between items-center text-sm text-foreground"
-                >
-                  <span>
-                    {{ pass.name }} (NPR {{ pass.price }} ×
-                    {{ state.guests.length + 1 }})
-                  </span>
-                  <span>NPR {{ formatPrice(pricing.subtotal) }}</span>
-                </div>
-                <div
-                  v-if="pass.discountTag"
-                  class="flex justify-between items-center text-sm text-muted-foreground"
-                >
-                  <span>Discount</span>
-                  <span>{{ pass.discountTag }}</span>
-                </div>
-              </div>
-
               <div
-                class="flex justify-between items-center border-t border-border/40 pt-4 text-foreground text-2xl"
+                v-if="pass.discountTag"
+                class="flex justify-between text-sm text-muted-foreground"
               >
-                <span class="font-serif font-bold">Total</span>
-                <span class="font-number font-bold">
-                  NPR {{ formatPrice(pricing.finalPrice) }}</span>
+                <span>Discount</span>
+                <span>{{ pass.discountTag }}</span>
               </div>
-              <div class="border-b border-border/40 pb-6 mb-8" />
-            </div>
+            </base-booking-summary>
 
             <MembershipWaiverConsent
               v-model="waiverAccepted"
               :show-error="waiverError"
-              class="mb-8"
+              class="mt-5"
             />
 
-            <div
-              class="flex flex-col sm:flex-row justify-between gap-4 mt-auto"
-            >
-              <base-button
-                class=""
-                variant="outline"
-                @click="previousStep"
-              >
-                Back
-              </base-button>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <base-button
-                  class="bg-black dark:bg-black hover:bg-black/70"
-                  @click="addToCart"
-                >
-                  ADD TO CART
-                </base-button>
-
-                <base-button
-                  class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none bg-[#A08860] hover:bg-[#8c7550] text-white"
-                  @click="proceedToCheckout"
-                >
-                  PROCEED TO CHECKOUT
-                </base-button>
-              </div>
-            </div>
+            <base-booking-actions
+              :sticky="false"
+              @back="previousStep"
+              @add-to-cart="addToCart"
+              @checkout="proceedToCheckout"
+            />
           </div>
         </Transition>
       </UForm>

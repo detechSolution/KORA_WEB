@@ -13,7 +13,7 @@ import { useSpaStore } from "~/stores/spa";
 
 import { getCartItemPlace } from "~/utils/cart";
 import { getApiErrorMessage } from "~/utils/error";
-import { formatDate, formatPrice, formatTime } from "~/utils/format";
+import { formatDate, formatDateWithDay, formatPrice, formatTime } from "~/utils/format";
 import { calculatePrice } from "~/utils/helper";
 import {
   getEffectiveDiscount,
@@ -298,12 +298,8 @@ const pricing = computed(() => {
 
 // What the customer checks before adding the treatment to the cart.
 const overviewDetails = computed(() => {
-  const date = formatDate(state.selectedDate, "YYYY-MM-DD");
-  const weekday = date
-    ? new Date(`${date}T00:00:00`).toLocaleDateString("en-US", { weekday: "long" })
-    : "";
   return [
-    { icon: "i-lucide-calendar", text: `${weekday}, ${formatDate(date)}` },
+    { icon: "i-lucide-calendar", text: formatDateWithDay(formatDate(state.selectedDate, "YYYY-MM-DD")) },
     {
       icon: "i-lucide-clock",
       text: `${formatTime(state.selectedTime ?? "")} (${state.selectedSpa?.duration} ${state.selectedSpa?.timeUnit})`,
@@ -378,13 +374,6 @@ onMounted(async () => {
   }
 });
 
-// Every step starts at its top, also when the step before was scrolled down.
-const windowTop = ref<HTMLElement | null>(null);
-watch(currentStep, async () => {
-  await nextTick();
-  windowTop.value?.scrollIntoView({ block: "start" });
-});
-
 // After a day is pressed, slide down to its times: they are below the calendar.
 const timeSection = ref<HTMLElement | null>(null);
 async function showTimes() {
@@ -416,14 +405,14 @@ watch(
     class="dark:bg-nirvana-mist"
     @close="close"
   >
-    <div ref="windowTop" class="p-4 flex flex-col gap-6">
+    <div class="p-4 flex flex-col gap-6">
       <!-- Form and Stepper -->
       <div class="flex flex-col">
         <base-form-stepper
           :steps="steps"
           :current-step="currentStep"
           orientation="horizontal"
-          class="mb-6 sm:mb-8"
+          class="mb-4 sm:mb-8"
           @select="goToStep"
         />
 
@@ -706,99 +695,48 @@ watch(
                   Please check the details before you go on.
                 </p>
               </div>
-              <div class="border-t border-border/40 pt-6">
-                <div class="flex flex-col gap-4 mb-6">
-                  <div>
-                    <div class="flex justify-between items-start gap-4 text-foreground">
-                      <h4 class="font-serif text-lg font-medium leading-snug">
-                        {{ state.selectedSpa?.name }}
-                      </h4>
-                      <span class="shrink-0 whitespace-nowrap text-sm leading-7">
-                        NPR {{ formatPrice(pricing.subtotal) }}
-                      </span>
-                    </div>
-                    <p
-                      v-if="guestCount > 1"
-                      class="text-xs text-muted-foreground"
-                    >
-                      NPR {{ formatPrice(state.selectedSpa?.price) }} &times; {{ guestCount }} people
-                    </p>
-                  </div>
-
-                  <ul class="flex flex-col gap-2.5 text-sm text-foreground">
-                    <li
-                      v-for="detail in overviewDetails"
-                      :key="detail.icon"
-                      class="flex items-center gap-2.5"
-                    >
-                      <UIcon :name="detail.icon" class="w-4 h-4 shrink-0 text-primary" />
-                      <span>{{ detail.text }}</span>
-                    </li>
-                  </ul>
-
-                  <div
-                    v-if="showDiscount"
-                    class="flex justify-between text-sm font-normal text-secondary-500 dark:text-secondary-400"
-                  >
-                    <h2>{{ discountType }} ({{ activeDiscount }}%)</h2>
-                    <p>- NPR {{ formatPrice(pricing.discountAmount) }}</p>
-                  </div>
-                </div>
-
+              <base-booking-summary
+                :title="state.selectedSpa?.name"
+                :price="formatPrice(pricing.subtotal)"
+                :total="formatPrice(pricing.finalPrice)"
+                :note="guestCount > 1 ? `NPR ${formatPrice(state.selectedSpa?.price)} × ${guestCount} people` : ''"
+                :details="overviewDetails"
+              >
                 <div
-                  class="flex justify-between items-center border-t border-border/40 pt-4 text-foreground text-2xl"
+                  v-if="showDiscount"
+                  class="flex justify-between text-sm text-muted-foreground"
                 >
-                  <span class="font-serif font-bold">Total</span>
-                  <span class="font-number font-bold">
-                    NPR {{ formatPrice(pricing.finalPrice) }}
-                  </span>
+                  <span>{{ discountType }} ({{ activeDiscount }}%)</span>
+                  <span>- NPR {{ formatPrice(pricing.discountAmount) }}</span>
                 </div>
-              </div>
+              </base-booking-summary>
             </div>
           </Transition>
         </UForm>
 
         <div
-          class="gap-2 sm:gap-4 mt-8"
-          :class="[
-            currentStep === 0 ? 'justify-end' : 'justify-between',
-            currentStep < steps.length - 1
-              ? 'flex flex-row sticky bottom-0 z-10 py-4 border-t border-border/40 bg-nirvana-mist dark:bg-secondary-900'
-              : 'grid grid-cols-2 sm:flex sm:flex-row',
-          ]"
+          v-if="currentStep < steps.length - 1"
+          class="flex gap-2 sm:gap-4 mt-8 sticky bottom-0 z-10 py-4 border-t border-border/40 bg-nirvana-mist dark:bg-secondary-900"
+          :class="currentStep === 0 ? 'justify-end' : 'justify-between'"
         >
           <base-button variant="outline" @click="previousStep">
             Back
           </base-button>
 
           <base-button
-            v-if="currentStep < steps.length - 1"
-            class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none text-white"
-            :class="
-              currentStep === 0
-                ? 'ml-auto bg-[#A08860] hover:bg-[#8c7550]'
-                : 'bg-[#A08860] hover:bg-[#8c7550]'
-            "
+            class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none bg-[#A08860] hover:bg-[#8c7550] text-white"
+            :class="{ 'ml-auto': currentStep === 0 }"
             @click="nextStep"
           >
             NEXT
           </base-button>
-
-          <div v-else class="contents sm:flex sm:flex-row sm:gap-4">
-            <base-button
-              class="px-3 sm:px-8 whitespace-nowrap bg-black dark:bg-black hover:bg-black/70"
-              @click="addToCart"
-            >
-              ADD TO CART
-            </base-button>
-            <base-button
-              class="col-span-2 uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none bg-[#A08860] hover:bg-[#8c7550] text-white"
-              @click="proceedToCheckout"
-            >
-              PROCEED TO CHECKOUT
-            </base-button>
-          </div>
         </div>
+        <base-booking-actions
+          v-else
+          @back="previousStep"
+          @add-to-cart="addToCart"
+          @checkout="proceedToCheckout"
+        />
       </div>
     </div>
   </base-modal>
