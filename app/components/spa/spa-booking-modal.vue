@@ -544,8 +544,9 @@ watch(
                             {{ duration.duration }} {{ duration.timeUnit }}
                           </span>
                         </div>
-                        <p class="text-2xl font-sans text-foreground mt-3"
-                           :class="state.selectedSpa?.id === duration.id && 'text-white'"
+                        <p
+                          class="text-2xl font-sans text-foreground mt-3"
+                          :class="state.selectedSpa?.id === duration.id && 'text-white'"
                         >
                           <span>NPR </span>{{ duration.price }}
                         </p>
@@ -580,12 +581,13 @@ watch(
                 </p>
                 <UCalendar
                   v-model="state.selectedDate"
+                  :fixed-weeks="false"
                   :is-date-unavailable="isDateUnavailable"
                   :ui="{
                     headCell: 'text-xs font-normal',
-                    gridBody: 'grid gap-2 sm:gap-4',
+                    gridBody: 'grid gap-2',
                     cellTrigger:
-                      'w-full rounded-none flex flex-col h-8 w-8 p-1 sm:h-12 sm:w-12 sm:p-2 border border-border',
+                      'w-full rounded-none flex flex-col h-8 w-8 p-1 sm:h-10 sm:w-10 sm:p-2 border border-border data-[outside-view]:invisible',
                   }"
                 />
               </UFormField>
@@ -711,8 +713,13 @@ watch(
         </UForm>
 
         <div
-          class="flex flex-col sm:flex-row gap-2 sm:gap-4 mt-8"
-          :class="currentStep === 0 ? 'justify-end' : 'justify-between'"
+          class="flex gap-2 sm:gap-4 mt-8"
+          :class="[
+            currentStep === 0 ? 'justify-end' : 'justify-between',
+            currentStep < steps.length - 1
+              ? 'flex-row sticky bottom-0 z-10 py-4 border-t border-border/40 bg-nirvana-mist dark:bg-secondary-900'
+              : 'flex-col sm:flex-row',
+          ]"
         >
           <base-button variant="outline" @click="previousStep">
             Back
@@ -720,7 +727,7 @@ watch(
 
           <base-button
             v-if="currentStep < steps.length - 1"
-            class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none text-white w-full sm:w-auto"
+            class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none text-white"
             :class="
               currentStep === 0
                 ? 'ml-auto bg-[#A08860] hover:bg-[#8c7550]'

@@ -299,12 +299,13 @@ onMounted(async () => {
       <UCalendar
         v-model="selectedDate"
         v-model:placeholder="displayedMonth"
+        :fixed-weeks="false"
         class="w-full mx-auto"
         :ui="{
           headCell: 'text-xs font-normal',
           gridBody: 'grid gap-2 sm:gap-4',
           cellTrigger:
-            'w-full rounded-none flex flex-col h-8 w-8 p-1 sm:h-12 sm:w-12 sm:p-2 border border-border data-[selected=true]:bg-primary-700 ',
+            'w-full rounded-none flex flex-col h-8 w-8 p-1 sm:h-12 sm:w-12 sm:p-2 border border-border data-[outside-view]:invisible data-[selected=true]:bg-primary-700 ',
         }"
       >
         <template #day="{ day }">
