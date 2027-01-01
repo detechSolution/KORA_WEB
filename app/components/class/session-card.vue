@@ -89,7 +89,7 @@ function viewDetail() {
       />
 
       <div
-        class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] md:text-xs text-secondary-300 dark:text-secondary-400 font-sans mt-1 select-none"
+        class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-foreground/80 font-medium font-sans mt-1 select-none"
       >
         <span class="flex items-center gap-1.5">
           <UIcon name="i-lucide-clock" class="w-3.5 h-3.5 text-primary/60" />
