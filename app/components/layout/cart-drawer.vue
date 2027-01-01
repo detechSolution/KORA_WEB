@@ -73,7 +73,7 @@ function handleProceedToCheckout() {
           <span
             class="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold"
           >
-            {{ cartCount }} ITEMS ADDED
+            {{ cartCount }} {{ cartCount === 1 ? "ITEM" : "ITEMS" }} ADDED
           </span>
         </div>
 

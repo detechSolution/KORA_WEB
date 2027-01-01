@@ -27,7 +27,7 @@ const emit = defineEmits<{
   >
     <div class="flex flex-col gap-5">
       <p class="text-sm text-secondary-500">
-        Item(s) will be removed from cart.
+        This item will be removed from your cart.
       </p>
 
       <div class="flex justify-end gap-2">

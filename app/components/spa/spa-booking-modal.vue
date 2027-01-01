@@ -336,6 +336,7 @@ const spaItem = computed(() => ({
 function addToCart() {
   cartStore.addToCart(spaItem.value);
   success({ message: "Item added to cart successfully!" });
+  close();
 }
 
 function proceedToCheckout() {
