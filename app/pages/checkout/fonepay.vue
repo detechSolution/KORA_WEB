@@ -189,7 +189,7 @@ function goBack() {
             to complete your payment.
           </p>
           <div v-if="checkoutData" class="mt-4">
-            <span class="text-lg font-bold text-primary">NPR {{ checkoutData.amount }}</span>
+            <span class="text-lg font-bold text-primary">NPR {{ formatPrice(Number(checkoutData.amount)) }}</span>
           </div>
         </div>
 

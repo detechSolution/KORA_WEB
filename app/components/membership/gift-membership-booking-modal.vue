@@ -143,6 +143,9 @@ function nextStep() {
 }
 
 function addToCart() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   if (!requireWaiver())
     return;
   cartStore.addToCart(membershipItem.value);
@@ -151,6 +154,9 @@ function addToCart() {
 }
 
 function proceedToCheckout() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   if (!requireWaiver())
     return;
   cartStore.setCheckoutItemIds([cartStore.addToCart(membershipItem.value)]);

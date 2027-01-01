@@ -464,9 +464,9 @@ const user = computed(() => {
         || authStore.user?.membership?.plan?.name
         || "",
       billing: membershipData.value
-        ? `${membershipData.value.currency} ${membershipData.value.price}`
+        ? `${membershipData.value.currency} ${formatPrice(membershipData.value.price)}`
         : authStore.user?.membership
-          ? `${authStore.user.membership.plan?.currency || "NPR"} ${authStore.user.membership.option?.price || ""}`
+          ? `${authStore.user.membership.plan?.currency || "NPR"} ${authStore.user.membership.option?.price ? formatPrice(authStore.user.membership.option.price) : ""}`
           : "",
       benefit: membershipData.value?.memberBenefitPercent
         ? `${membershipData.value.memberBenefitPercent}% off`
