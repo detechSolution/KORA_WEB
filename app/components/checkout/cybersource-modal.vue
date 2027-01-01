@@ -78,16 +78,8 @@ const formattedAmount = computed(() => {
   return `${sym} ${Number(c.amount).toLocaleString()}`;
 });
 
-// Current active flow step (1: Summary/Ready, 2: Card Entry, 3: Processing/Verification)
-const currentStepNumber = computed(() => {
-  if (state.value === "loading" || state.value === "ready") {
-    return 2;
-  }
-  if (state.value === "processing" || state.value === "pending" || state.value === "review") {
-    return 3;
-  }
-  return 2;
-});
+// The time to pay only matters while the customer can still pay.
+const showExpiry = computed(() => expiresAt.value !== null && ["loading", "ready", "declined", "error"].includes(state.value));
 
 // ─── SDK Refs ────────────────────────────────────────────────────────────────
 
@@ -267,7 +259,7 @@ async function checkPaymentStatus(runId: number) {
   }
   if (result.status === "declined") {
     state.value = "declined";
-    message.value = result.message || "Your card payment was declined. Please verify your card details, billing address, or select another payment method.";
+    message.value = result.message || "Your card was declined. Check the card details or try another card.";
     return;
   }
   if (result.status === "review") {
@@ -286,7 +278,7 @@ async function checkPaymentStatus(runId: number) {
 
 async function pollUntilSettled(runId: number) {
   state.value = "processing";
-  message.value = "Payment submitted. Verifying authorization with KORA…";
+  message.value = "This takes a few seconds. Please don't close or refresh this page.";
 
   for (let attempt = 0; attempt < 40; attempt++) {
     if (runId !== activeRun) {
@@ -300,7 +292,7 @@ async function pollUntilSettled(runId: number) {
         return;
       }
       state.value = "pending";
-      message.value = "Confirming your transaction with the bank…";
+      message.value = "We're still checking with the bank. Please don't close or refresh this page.";
     }
     if (runId !== activeRun || state.value !== "pending") {
       return;
@@ -535,57 +527,9 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <div v-if="expiresAt !== null" class="shrink-0 flex items-center justify-between border-b border-border/40 bg-muted/10 px-5 py-2 sm:px-6 text-[11px] text-muted-foreground">
+          <div v-if="showExpiry" class="shrink-0 flex items-center justify-between border-b border-border/40 bg-muted/10 px-5 py-2 sm:px-6 text-[11px] text-muted-foreground">
             <span>Session expires {{ formattedExpiry }} NPT</span>
             <span v-if="!isExpired" class="font-mono font-semibold text-primary-700">{{ remainingTime }}</span>
-          </div>
-
-          <!-- ── Step Breadcrumbs / Progress Bar ── -->
-          <div class="shrink-0 border-b border-border/40 bg-muted/30 px-5 py-2 sm:px-6">
-            <div class="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
-              <!-- Step 1: Order -->
-              <div class="flex items-center gap-1.5 text-primary-700">
-                <UIcon name="i-lucide-check-circle-2" class="size-3.5 text-primary-700" />
-                <span>1. Order</span>
-              </div>
-
-              <div class="h-px w-6 sm:w-10 bg-border" />
-
-              <!-- Step 2: Payment Details -->
-              <div
-                class="flex items-center gap-1.5"
-                :class="currentStepNumber >= 2 ? 'text-foreground font-semibold' : 'text-muted-foreground'"
-              >
-                <span
-                  class="flex size-4 items-center justify-center rounded-full text-[9px] font-bold"
-                  :class="currentStepNumber === 2 ? 'bg-primary-700 text-white' : currentStepNumber > 2 ? 'bg-primary-700 text-white' : 'border border-border text-muted-foreground'"
-                >
-                  <UIcon
-                    v-if="currentStepNumber > 2"
-                    name="i-lucide-check"
-                    class="size-2.5"
-                  />
-                  <span v-else>2</span>
-                </span>
-                <span>2. Card Details</span>
-              </div>
-
-              <div class="h-px w-6 sm:w-10 bg-border" />
-
-              <!-- Step 3: Confirmation -->
-              <div
-                class="flex items-center gap-1.5"
-                :class="currentStepNumber === 3 ? 'text-primary-700 font-semibold' : 'text-muted-foreground'"
-              >
-                <span
-                  class="flex size-4 items-center justify-center rounded-full text-[9px] font-bold"
-                  :class="currentStepNumber === 3 ? 'bg-primary-700 text-white' : 'border border-border text-muted-foreground'"
-                >
-                  3
-                </span>
-                <span>3. Confirmation</span>
-              </div>
-            </div>
           </div>
 
           <!-- ── Amount Bar (Pinned) ── -->
@@ -605,7 +549,7 @@ onBeforeUnmount(() => {
           <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 cs-modal-scroll space-y-4">
             <!-- Message banner if any -->
             <p
-              v-if="message && state !== 'expired' && !['declined', 'error', 'pending', 'processing', 'refund'].includes(state)"
+              v-if="message && state !== 'expired' && !['declined', 'error', 'pending', 'processing', 'review', 'refund'].includes(state)"
               class="text-xs leading-relaxed text-muted-foreground"
             >
               {{ message }}
@@ -809,7 +753,7 @@ onBeforeUnmount(() => {
           <div class="shrink-0 flex items-center justify-between border-t border-border bg-card px-5 py-3 sm:px-6 text-xs text-muted-foreground z-10">
             <div class="flex items-center gap-1.5">
               <UIcon name="i-lucide-shield-check" class="size-3.5 text-primary-700" />
-              <span>PCI-DSS Level 1 · 256-bit TLS</span>
+              <span>Secure payment</span>
             </div>
             <span class="text-[10px] text-muted-foreground/75">CyberSource Secure</span>
           </div>
