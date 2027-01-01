@@ -1,3 +1,4 @@
+import { getBadgeClass } from "~/utils/helper";
 import { formatSessionLocation } from "~/utils/session";
 
 type CartItemBadge = {
@@ -16,36 +17,7 @@ export function getCartItemBadge(item: {
   if (!rawType)
     return null;
 
-  const normalized = rawType.toLowerCase();
-  if (["session", "class", "event", "workshop"].includes(normalized)) {
-    return {
-      label: rawType,
-      className: "bg-purple-900 dark:bg-purple-900/60 text-white",
-    };
-  }
-  if (normalized === "spa") {
-    return {
-      label: rawType,
-      className: "bg-emerald-900 dark:bg-emerald-900/60 text-white",
-    };
-  }
-  if (normalized === "pass" || normalized === "passes") {
-    return {
-      label: rawType,
-      className: "bg-blue-900 dark:bg-blue-900/60 text-white",
-    };
-  }
-  if (normalized === "membership") {
-    return {
-      label: rawType,
-      className: "bg-[#8B6F3E] dark:bg-[#5D4A17] text-white",
-    };
-  }
-
-  return {
-    label: rawType,
-    className: "bg-stone-800 text-white",
-  };
+  return { label: rawType, className: getBadgeClass(rawType) };
 }
 
 /**

@@ -152,12 +152,26 @@ export function getCardClass(type: string) {
   return "bg-[#151515] hover:bg-[#1C1C1C]";
 }
 
-export function getBadgeClass(type: string) {
-  if (type === "event")
-    return "bg-emerald-800 dark:bg-[#1B3B36] text-white dark:text-[#6EE7B7]";
-  if (type === "workshop")
-    return "bg-purple-800 dark:bg-[#3D1E62] text-white dark:text-[#D8B4FE]";
-  if (type === "class")
-    return "bg-blue-800 dark:bg-[#1E3A8A] text-white dark:text-[#93C5FD]";
-  return "bg-stone-800 text-white dark:text-stone-300";
+/**
+ * The label colour of each type, the same everywhere: Schedules, cart, checkout
+ * and My Bookings.
+ */
+export function getBadgeClass(type?: string | null) {
+  switch (String(type ?? "").trim().toLowerCase()) {
+    case "event":
+      return "bg-emerald-800 text-white";
+    case "workshop":
+      return "bg-purple-800 text-white";
+    case "class":
+    case "session":
+      return "bg-blue-800 text-white";
+    case "spa":
+      return "bg-[#8A3B4A] text-white";
+    case "pass":
+    case "passes":
+    case "membership":
+      return "bg-[#8B6F3E] text-white";
+    default:
+      return "bg-stone-800 text-white";
+  }
 }
