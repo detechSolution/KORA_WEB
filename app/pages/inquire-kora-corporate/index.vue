@@ -123,35 +123,32 @@ function openInquiry(interest = "") {
       </div>
 
       <div class="overflow-x-auto border border-border">
-        <table class="w-full min-w-[600px] border-collapse text-left text-sm">
+        <table class="w-full border-collapse text-left text-sm">
           <caption class="bg-card dark:bg-secondary-900 px-5 py-4 text-left font-serif text-2xl">
             KORA Corporate Charter <span class="mt-1 block font-sans text-xs">Minimum 5 or 10 executives</span>
           </caption>
           <thead class="bg-card/80 text-xs uppercase tracking-[0.12em] text-muted-foreground">
             <tr>
-              <th scope="col" class="px-5 py-3 sm:px-7">
+              <th scope="col" class="px-4 py-3 sm:px-7">
                 Feature / privilege
               </th>
-              <th scope="col" class="px-5 py-3 sm:px-7">
+              <th scope="col" class="px-4 py-3 sm:px-7">
                 Corporate Charter for each executive
               </th>
             </tr>
           </thead>
           <tbody class="divide-y divide-border bg-background/80">
             <tr v-for="[feature, privilege] in executiveBenefits" :key="feature">
-              <th scope="row" class="px-5 py-4 text-left font-semibold text-foreground sm:px-7">
+              <th scope="row" class="w-[38%] px-4 py-4 align-top text-left font-semibold text-foreground sm:px-7">
                 {{ feature }}
               </th>
-              <td class="px-5 py-4 leading-6 text-muted-foreground sm:px-7">
+              <td class="px-4 py-4 leading-6 text-muted-foreground sm:px-7">
                 {{ privilege }}
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p v-if="isMobile" class="mt-3 text-xs text-muted-foreground">
-        Swipe sideways to view the full membership comparison.
-      </p>
 
       <div class="mt-8 flex flex-col gap-4 border border-border bg-card/50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
         <div>
@@ -187,6 +184,11 @@ function openInquiry(interest = "") {
             Ideal for visiting delegations, executive rewards, or distributed teams requiring flexible sanctuary access without annual lock-ins. (Not redeemable for special events or workshops).
           </p>
         </div>
+
+        <p v-if="isMobile" class="mb-3 flex items-center gap-2 text-xs text-muted-foreground">
+          <UIcon name="i-lucide-move-horizontal" class="h-4 w-4 text-primary" />
+          Swipe sideways to see the whole table.
+        </p>
 
         <div class="overflow-x-auto border border-border">
           <table class="w-full min-w-[900px] border-collapse text-left text-sm">
@@ -232,9 +234,6 @@ function openInquiry(interest = "") {
             </tbody>
           </table>
         </div>
-        <p v-if="isMobile" class="mt-3 text-xs text-muted-foreground">
-          Swipe sideways to view all bundle details.
-        </p>
       </div>
     </section>
 
@@ -257,16 +256,16 @@ function openInquiry(interest = "") {
       </div>
 
       <div class="overflow-x-auto border border-border">
-        <table class="w-full min-w-[640px] border-collapse text-left text-sm">
+        <table class="w-full border-collapse text-left text-sm">
           <thead class="bg-card dark:bg-secondary-900 dark:text-white">
             <tr>
               <th class="w-[58%] px-4 py-4 font-semibold sm:px-6">
                 Included feature / optional add-on
               </th>
-              <th class="px-4 py-4 text-center font-semibold">
+              <th class="px-2 py-4 text-center text-xs font-semibold sm:px-4 sm:text-sm">
                 Included in buyout
               </th>
-              <th class="px-4 py-4 text-center font-semibold">
+              <th class="px-2 py-4 text-center text-xs font-semibold sm:px-4 sm:text-sm">
                 Bespoke add-on
               </th>
             </tr>
@@ -295,9 +294,6 @@ function openInquiry(interest = "") {
           </tbody>
         </table>
       </div>
-      <p v-if="isMobile" class="mt-3 text-xs text-muted-foreground">
-        Swipe sideways to view the full buyout comparison.
-      </p>
       <div class="mt-8">
         <base-button class="w-full sm:w-auto" @click="openInquiry('Full-Day Sanctuary Buyout')">
           Inquire for buyout availability & rates

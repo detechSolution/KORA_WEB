@@ -301,6 +301,11 @@ const { isMobile } = useScreen();
         </p>
       </div>
 
+      <p v-if="isMobile" class="mb-3 flex items-center gap-2 text-xs text-muted-foreground">
+        <UIcon name="i-lucide-move-horizontal" class="h-4 w-4 text-primary" />
+        Swipe sideways to see the whole table.
+      </p>
+
       <div class="overflow-x-auto border border-border">
         <table class="w-full border-collapse">
           <thead>
@@ -390,10 +395,6 @@ const { isMobile } = useScreen();
           </tbody>
         </table>
       </div>
-
-      <p v-if="isMobile" class="mt-3 text-xs text-muted-foreground">
-        Swipe sideways to view the full table.
-      </p>
 
       <div
         class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-center gap-4 mt-12 relative z-10"
