@@ -1324,22 +1324,6 @@ onMounted(async () => {
                           {{ pass.name }}
                         </div>
                       </div>
-                      <div>
-                        <div
-                          class="text-[9px] font-bold tracking-widest uppercase text-stone-500 mb-1"
-                        >
-                          PURCHASED ON
-                        </div>
-                        <div
-                          class="flex items-center gap-2 text-sm text-foreground"
-                        >
-                          <UIcon
-                            name="i-lucide-calendar"
-                            class="w-4 h-4 text-stone-400"
-                          />
-                          {{ formatDate(pass.startsOn) }}
-                        </div>
-                      </div>
                     </div>
 
                     <div
@@ -1375,7 +1359,7 @@ onMounted(async () => {
                           Total Price
                         </div>
                         <div class="text-sm text-foreground">
-                          {{ pass.currency }} {{ pass.price }}
+                          {{ pass.currency }} {{ formatPrice(pass.price) }}
                         </div>
                       </div>
                     </div>
