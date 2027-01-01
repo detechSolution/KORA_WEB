@@ -669,13 +669,13 @@ onMounted(async () => {
       </div>
 
       <!-- Stats Row -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+      <div class="grid grid-cols-3 gap-2 sm:gap-6 mb-8 md:mb-16">
         <!-- Card 1 -->
         <div
-          class="bg-card border border-border rounded-sm p-6 flex flex-col justify-between h-28"
+          class="bg-card border border-border rounded-sm p-3 sm:p-6 flex flex-col justify-between h-20 sm:h-28"
         >
           <div
-            class="flex items-center gap-2 text-[10px] font-normal tracking-widest uppercase text-stone-400"
+            class="flex items-center gap-1.5 sm:gap-2 text-[10px] font-normal tracking-wide sm:tracking-widest uppercase text-stone-500 dark:text-stone-400"
           >
             <UIcon
               name="i-lucide-calendar"
@@ -683,30 +683,30 @@ onMounted(async () => {
             />
             TOTAL
           </div>
-          <div class="font-serif text-3xl text-foreground">
+          <div class="font-serif lining-nums text-2xl sm:text-3xl text-foreground">
             {{ user.stats.totalBookings }}
           </div>
         </div>
         <!-- Card 2 -->
         <div
-          class="bg-card border border-border rounded-sm p-6 flex flex-col justify-between h-28"
+          class="bg-card border border-border rounded-sm p-3 sm:p-6 flex flex-col justify-between h-20 sm:h-28"
         >
           <div
-            class="flex items-center gap-2 text-[10px] font-normal tracking-widest uppercase text-stone-400"
+            class="flex items-center gap-1.5 sm:gap-2 text-[10px] font-normal tracking-wide sm:tracking-widest uppercase text-stone-500 dark:text-stone-400"
           >
             <UIcon name="i-lucide-clock" class="w-3.5 h-3.5 text-[#B59A6D]" />
             UPCOMING
           </div>
-          <div class="font-serif text-3xl text-foreground">
+          <div class="font-serif lining-nums text-2xl sm:text-3xl text-foreground">
             {{ user.stats.upcoming }}
           </div>
         </div>
         <!-- Card 3 -->
         <div
-          class="bg-card border border-border rounded-sm p-6 flex flex-col justify-between h-28"
+          class="bg-card border border-border rounded-sm p-3 sm:p-6 flex flex-col justify-between h-20 sm:h-28"
         >
           <div
-            class="flex items-center gap-2 text-[10px] font-normal tracking-widest uppercase text-stone-400"
+            class="flex items-center gap-1.5 sm:gap-2 text-[10px] font-normal tracking-wide sm:tracking-widest uppercase text-stone-500 dark:text-stone-400"
           >
             <UIcon
               name="i-lucide-x-square"
@@ -714,7 +714,7 @@ onMounted(async () => {
             />
             CANCELLED
           </div>
-          <div class="font-serif text-3xl text-foreground">
+          <div class="font-serif lining-nums text-2xl sm:text-3xl text-foreground">
             {{ user.stats.canceled }}
           </div>
         </div>
