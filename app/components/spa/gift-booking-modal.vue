@@ -307,7 +307,6 @@ watch(
                 v-model="state.recipient.fullName"
                 name="recipient.fullName"
                 label="FULL NAME *"
-                placeholder="Enter recipient's full name"
                 type="text"
                 class="bg-white dark:bg-transparent"
               />
@@ -316,7 +315,7 @@ watch(
                   v-model="state.recipient.phone"
                   name="recipient.phone"
                   label="PHONE NUMBER"
-                  placeholder="Enter recipient's phone number"
+                  placeholder="Optional"
                   type="text"
                   class="bg-white dark:bg-transparent"
                 />
@@ -324,7 +323,6 @@ watch(
                   v-model="state.recipient.email"
                   name="recipient.email"
                   label="EMAIL ADDRESS *"
-                  placeholder="Enter recipient's email"
                   type="email"
                   class="bg-white dark:bg-transparent"
                 />

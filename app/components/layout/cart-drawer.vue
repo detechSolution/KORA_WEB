@@ -174,44 +174,44 @@ function handleProceedToCheckout() {
               </template>
             </p>
 
-            <div class="mt-2 flex gap-1.5 flex-wrap">
-              <div
-                v-if="item.bookingDate"
-                class="flex items-center gap-1.5 text-[10px] text-muted-foreground"
-              >
-                <UIcon name="i-lucide-calendar" class="w-3 h-3" />
-                <span>{{ item.bookingDate }}</span>
-                <span v-if="item.itemType === 'membership' && item.validTo">– {{ item.validTo }}</span>
+            <div class="mt-2 flex items-center justify-between gap-3">
+              <div class="flex gap-1.5 flex-wrap">
+                <div
+                  v-if="item.bookingDate"
+                  class="flex items-center gap-1.5 text-[10px] text-muted-foreground"
+                >
+                  <UIcon name="i-lucide-calendar" class="w-3 h-3" />
+                  <span>{{ formatDate(item.bookingDate) }}</span>
+                  <span v-if="item.itemType === 'membership' && item.validTo">– {{ formatDate(item.validTo) }}</span>
+                </div>
+                <div
+                  v-if="item.bookingTime"
+                  class="flex items-center gap-1.5 text-[10px] text-muted-foreground"
+                >
+                  <UIcon name="i-lucide-clock" class="w-3 h-3" />
+                  <span>{{ formatTime(item.bookingTime) }}</span>
+                </div>
+                <div
+                  v-if="item.location"
+                  class="flex items-center gap-1.5 text-[10px] text-muted-foreground"
+                >
+                  <UIcon name="i-lucide-map-pin" class="w-3 h-3" />
+                  <span>{{ formatSessionLocation(item.location, item.venueType) }}</span>
+                </div>
+                <div
+                  v-if="item.discountText"
+                  class="text-[10px] text-muted-foreground mt-1"
+                >
+                  {{ item.discountText }}
+                </div>
               </div>
-              <div
-                v-if="item.bookingTime"
-                class="flex items-center gap-1.5 text-[10px] text-muted-foreground"
-              >
-                <UIcon name="i-lucide-clock" class="w-3 h-3" />
-                <span>{{ formatTime(item.bookingTime) }}</span>
-              </div>
-              <div
-                v-if="item.location"
-                class="flex items-center gap-1.5 text-[10px] text-muted-foreground"
-              >
-                <UIcon name="i-lucide-map-pin" class="w-3 h-3" />
-                <span>{{ formatSessionLocation(item.location, item.venueType) }}</span>
-              </div>
-              <div
-                v-if="item.discountText"
-                class="text-[10px] text-muted-foreground mt-1"
-              >
-                {{ item.discountText }}
-              </div>
-            </div>
-
-            <div class="mt-auto flex justify-end">
               <button
-                class="text-red-800 hover:text-red-700 transition-colors hover:cursor-pointer"
+                type="button"
+                class="-my-2 -mr-2.5 flex size-9 shrink-0 items-center justify-center rounded-sm text-destructive transition-colors hover:cursor-pointer hover:bg-destructive/10"
                 aria-label="Remove item"
                 @click="openRemoveModal(item.cartId)"
               >
-                <UIcon name="i-lucide-trash-2" class="w-3.5 h-3.5" />
+                <UIcon name="i-lucide-trash-2" class="size-4" />
               </button>
             </div>
           </div>
