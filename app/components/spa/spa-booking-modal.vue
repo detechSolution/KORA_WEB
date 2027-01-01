@@ -11,8 +11,9 @@ import { useAuthStore } from "~/stores/auth";
 import { useCartStore } from "~/stores/cart";
 import { useSpaStore } from "~/stores/spa";
 
+import { getCartItemPlace } from "~/utils/cart";
 import { getApiErrorMessage } from "~/utils/error";
-import { formatDate, formatPrice } from "~/utils/format";
+import { formatDate, formatPrice, formatTime } from "~/utils/format";
 import { calculatePrice } from "~/utils/helper";
 import {
   getEffectiveDiscount,
@@ -295,6 +296,25 @@ const pricing = computed(() => {
   });
 });
 
+// What the customer checks before adding the treatment to the cart.
+const overviewDetails = computed(() => {
+  const date = formatDate(state.selectedDate, "YYYY-MM-DD");
+  const weekday = date
+    ? new Date(`${date}T00:00:00`).toLocaleDateString("en-US", { weekday: "long" })
+    : "";
+  return [
+    { icon: "i-lucide-calendar", text: `${weekday}, ${formatDate(date)}` },
+    {
+      icon: "i-lucide-clock",
+      text: `${formatTime(state.selectedTime ?? "")} (${state.selectedSpa?.duration} ${state.selectedSpa?.timeUnit})`,
+    },
+    {
+      icon: "i-lucide-map-pin",
+      text: getCartItemPlace({ type: "spa", roomPreference: state.roomPreference }),
+    },
+  ];
+});
+
 const spaItem = computed(() => ({
   parentId: state.selectedSpa?.referenceId,
   title: state.selectedSpa?.name,
@@ -358,6 +378,13 @@ onMounted(async () => {
   }
 });
 
+// Every step starts at its top, also when the step before was scrolled down.
+const windowTop = ref<HTMLElement | null>(null);
+watch(currentStep, async () => {
+  await nextTick();
+  windowTop.value?.scrollIntoView({ block: "start" });
+});
+
 // After a day is pressed, slide down to its times: they are below the calendar.
 const timeSection = ref<HTMLElement | null>(null);
 async function showTimes() {
@@ -389,14 +416,14 @@ watch(
     class="dark:bg-nirvana-mist"
     @close="close"
   >
-    <div class="p-4 flex flex-col gap-6">
+    <div ref="windowTop" class="p-4 flex flex-col gap-6">
       <!-- Form and Stepper -->
       <div class="flex flex-col">
         <base-form-stepper
           :steps="steps"
           :current-step="currentStep"
           orientation="horizontal"
-          class="mb-8"
+          class="mb-6 sm:mb-8"
           @select="goToStep"
         />
 
@@ -671,35 +698,43 @@ watch(
               key="step3"
               class="flex flex-col"
             >
-              <div class="mb-8">
+              <div class="mb-6">
                 <h2 class="text-3xl font-serif text-foreground mb-3">
                   Review Your Booking
                 </h2>
                 <p class="text-xs text-[#A08860]">
-                  Please check your reservation details before confirming
+                  Please check the details before you go on.
                 </p>
               </div>
-              <h3
-                class="text-[10px] font-bold tracking-widest uppercase text-[#A08860] mb-4"
-              >
-                BOOKING OVERVIEW
-              </h3>
-
               <div class="border-t border-border/40 pt-6">
-                <h4 class="font-serif text-lg font-medium text-foreground mb-6">
-                  Overview
-                </h4>
-
                 <div class="flex flex-col gap-4 mb-6">
-                  <div
-                    class="flex justify-between items-center text-sm text-foreground"
-                  >
-                    <span>
-                      {{ state.selectedSpa?.name }} (NPR
-                      {{ state.selectedSpa?.price }} &times; {{ guestCount }})
-                    </span>
-                    <span>NPR {{ formatPrice(pricing.subtotal) }}</span>
+                  <div>
+                    <div class="flex justify-between items-start gap-4 text-foreground">
+                      <h4 class="font-serif text-lg font-medium leading-snug">
+                        {{ state.selectedSpa?.name }}
+                      </h4>
+                      <span class="shrink-0 whitespace-nowrap text-sm leading-7">
+                        NPR {{ formatPrice(pricing.subtotal) }}
+                      </span>
+                    </div>
+                    <p
+                      v-if="guestCount > 1"
+                      class="text-xs text-muted-foreground"
+                    >
+                      NPR {{ formatPrice(state.selectedSpa?.price) }} &times; {{ guestCount }} people
+                    </p>
                   </div>
+
+                  <ul class="flex flex-col gap-2.5 text-sm text-foreground">
+                    <li
+                      v-for="detail in overviewDetails"
+                      :key="detail.icon"
+                      class="flex items-center gap-2.5"
+                    >
+                      <UIcon :name="detail.icon" class="w-4 h-4 shrink-0 text-primary" />
+                      <span>{{ detail.text }}</span>
+                    </li>
+                  </ul>
 
                   <div
                     v-if="showDiscount"
@@ -718,19 +753,18 @@ watch(
                     NPR {{ formatPrice(pricing.finalPrice) }}
                   </span>
                 </div>
-                <div class="border-b border-border/40 pb-6 mb-8" />
               </div>
             </div>
           </Transition>
         </UForm>
 
         <div
-          class="flex gap-2 sm:gap-4 mt-8"
+          class="gap-2 sm:gap-4 mt-8"
           :class="[
             currentStep === 0 ? 'justify-end' : 'justify-between',
             currentStep < steps.length - 1
-              ? 'flex-row sticky bottom-0 z-10 py-4 border-t border-border/40 bg-nirvana-mist dark:bg-secondary-900'
-              : 'flex-col sm:flex-row',
+              ? 'flex flex-row sticky bottom-0 z-10 py-4 border-t border-border/40 bg-nirvana-mist dark:bg-secondary-900'
+              : 'grid grid-cols-2 sm:flex sm:flex-row',
           ]"
         >
           <base-button variant="outline" @click="previousStep">
@@ -750,15 +784,15 @@ watch(
             NEXT
           </base-button>
 
-          <div v-else class="flex flex-col sm:flex-row gap-2 sm:gap-4">
+          <div v-else class="contents sm:flex sm:flex-row sm:gap-4">
             <base-button
-              class="bg-black dark:bg-black hover:bg-black/70"
+              class="px-3 sm:px-8 whitespace-nowrap bg-black dark:bg-black hover:bg-black/70"
               @click="addToCart"
             >
               ADD TO CART
             </base-button>
             <base-button
-              class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none bg-[#A08860] hover:bg-[#8c7550] text-white"
+              class="col-span-2 uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none bg-[#A08860] hover:bg-[#8c7550] text-white"
               @click="proceedToCheckout"
             >
               PROCEED TO CHECKOUT
