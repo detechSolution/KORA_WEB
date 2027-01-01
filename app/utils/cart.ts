@@ -65,3 +65,18 @@ export function getCartItemPlace(item: {
 
   return item.location ? formatSessionLocation(item.location, item.venueType) : "";
 }
+
+/**
+ * The lines about the person who gets a gift, for the last step of the gift windows.
+ */
+export function getRecipientDetails(recipient: {
+  fullName: string;
+  email: string;
+  phone?: string;
+}): { icon: string; text: string }[] {
+  return [
+    { icon: "i-lucide-gift", text: `Gift for ${recipient.fullName}` },
+    { icon: "i-lucide-mail", text: recipient.email },
+    ...(recipient.phone ? [{ icon: "i-lucide-phone", text: recipient.phone }] : []),
+  ];
+}

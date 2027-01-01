@@ -77,6 +77,14 @@ const formattedPrice = computed(() =>
   new Intl.NumberFormat("en-IN").format(price.value),
 );
 
+const overviewDetails = computed(() => [
+  ...getRecipientDetails(state.recipient),
+  {
+    icon: "i-lucide-calendar",
+    text: `Starts on ${formatDateWithDay(formatDate(state.date, "YYYY-MM-DD"))}`,
+  },
+]);
+
 const passItem = computed(() => ({
   referenceId: props.pass.id,
   title: props.pass.name,
@@ -179,12 +187,12 @@ function proceedToCheckout() {
     class="dark:bg-nirvana-mist"
     @close="close"
   >
-    <div class="p-6 md:p-12">
+    <div class="p-4 md:p-6">
       <base-form-stepper
         :steps="steps"
         :current-step="currentStep"
         orientation="horizontal"
-        class="mb-8"
+        class="mb-4 sm:mb-8"
         @select="goToStep"
       />
 
@@ -294,7 +302,7 @@ function proceedToCheckout() {
 
           <!-- Step 3: Overview -->
           <div v-else key="overview">
-            <div class="mb-8">
+            <div class="mb-6">
               <h2 class="text-3xl font-serif text-foreground mb-3">
                 Gift A Pass
               </h2>
@@ -303,82 +311,33 @@ function proceedToCheckout() {
               </p>
             </div>
 
-            <h3
-              class="text-[10px] font-bold tracking-widest uppercase text-[#A08860] mb-2"
+            <base-booking-summary
+              :title="pass.name"
+              :price="formattedPrice"
+              :total="formattedPrice"
+              :details="overviewDetails"
             >
-              GIFT BOOKING OVERVIEW
-            </h3>
-            <div class="flex gap-2 text-secondary-500">
-              <div class="flex gap-1">
-                <UIcon name="i-lucide-user" class="w-3.5 h-3.5" />
-                <p class="text-xs text-secondary-500 mb-4">
-                  {{ state.recipient.fullName }}
-                </p>
-              </div>
-              <div class="flex gap-1">
-                <UIcon name="i-lucide-mail" class="w-3.5 h-3.5" />
-                <p class="text-xs text-secondary-500 mb-4">
-                  {{ state.recipient.email }}
-                </p>
-              </div>
-              <div v-if="state.recipient.phone" class="flex gap-1">
-                <UIcon name="i-lucide-phone" class="w-3.5 h-3.5" />
-                <p class="text-xs text-secondary-500 mb-4">
-                  {{ state.recipient.phone }}
-                </p>
-              </div>
-            </div>
-
-            <div class="border-y border-border/40 py-4">
-              <h4 class="font-serif text-lg font-medium text-foreground mb-5">
-                Overview
-              </h4>
-              <div
-                class="flex justify-between items-center text-sm text-foreground"
-              >
-                <span>{{ pass.name }}</span>
-                <span>NPR {{ formattedPrice }}</span>
-              </div>
               <div
                 v-if="pass.discount"
-                class="flex justify-between items-center text-sm text-muted-foreground mt-2"
+                class="flex justify-between text-sm text-muted-foreground"
               >
                 <span>Discount</span>
                 <span>{{ pass.discount }}% off on Spa / Cafe / Salon</span>
               </div>
-              <div
-                class="flex justify-between items-center border-t border-border/40 pt-4 mt-4 text-foreground text-2xl"
-              >
-                <span class="font-serif font-bold">Total</span>
-                <span class="font-number font-bold">NPR {{ formattedPrice }}</span>
-              </div>
-            </div>
+            </base-booking-summary>
 
             <MembershipWaiverConsent
               v-model="waiverAccepted"
               :show-error="waiverError"
-              class="mt-6"
+              class="mt-5"
             />
 
-            <div class="flex flex-col sm:flex-row justify-between gap-4 mt-8">
-              <base-button variant="outline" @click="previousStep">
-                Back
-              </base-button>
-              <div class="flex flex-col sm:flex-row gap-2 sm:gap-4">
-                <base-button
-                  class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none bg-[#1C1C1C] hover:bg-[#111111] dark:bg-black dark:hover:bg-[#111] text-white"
-                  @click="addToCart"
-                >
-                  Add To Cart
-                </base-button>
-                <base-button
-                  class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none bg-[#A08860] hover:bg-[#8c7550] text-white"
-                  @click="proceedToCheckout"
-                >
-                  Proceed To Checkout
-                </base-button>
-              </div>
-            </div>
+            <base-booking-actions
+              :sticky="false"
+              @back="previousStep"
+              @add-to-cart="addToCart"
+              @checkout="proceedToCheckout"
+            />
           </div>
         </Transition>
       </UForm>

@@ -6,6 +6,7 @@ import { useRouter } from "vue-router";
 import { useNotification } from "~/composables/use-notification";
 import { useAuthStore } from "~/stores/auth";
 import { useCartStore } from "~/stores/cart";
+import { formatDateWithDay, formatPrice, formatTime } from "~/utils/format";
 import { calculatePrice } from "~/utils/helper";
 import { getEffectiveDiscount, getMembershipBenefits } from "~/utils/membership";
 import { formatSessionLocation } from "~/utils/session";
@@ -110,6 +111,19 @@ function decrementQuantity() {
   }
 }
 
+// What the customer checks before adding the session to the cart.
+const overviewDetails = computed(() => [
+  { icon: "i-lucide-calendar", text: formatDateWithDay(sessionDateStr) },
+  {
+    icon: "i-lucide-clock",
+    text: `${formatTime(props.session.startTime)} – ${formatTime(props.session.endTime)}`,
+  },
+  {
+    icon: "i-lucide-map-pin",
+    text: formatSessionLocation(props.session.venue, props.session.venueType),
+  },
+].filter(detail => detail.text));
+
 const bookingItem = computed(() => ({
   referenceId: props.session.id,
   title: props.session.name,
@@ -176,85 +190,58 @@ function close() {
   >
     <div class="p-4 md:p-6">
       <div class="flex flex-col">
-        <div class="mb-8">
+        <div class="mb-6">
           <h2 class="text-3xl font-serif text-foreground mb-3">
             Review Your Booking
           </h2>
           <p class="text-xs text-[#A08860]">
-            Please check your {{ session.type || "session" }} booking details before confirming
+            Please check the details before you go on.
           </p>
         </div>
 
-        <h3 class="text-[10px] font-bold tracking-widest uppercase text-[#A08860] mb-4">
-          BOOKING OVERVIEW
-        </h3>
-
-        <div class="border-t border-border/40 pt-6">
-          <h4 class="font-serif text-lg font-medium text-foreground mb-6">
-            Overview
-          </h4>
-
-          <div class="flex flex-col gap-4 mb-6">
-            <div class="flex justify-between items-center text-sm text-foreground">
-              <span>
-                {{ session.name }}
-              </span>
-
-              <div v-if="isEventOrWorkshop" class="flex items-center gap-3 mt-2">
-                <button
-                  type="button"
-                  class="w-7 h-7 flex items-center justify-center border border-border text-foreground hover:bg-border/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                  :disabled="quantity <= 1"
-                  @click="decrementQuantity"
-                >
-                  <UIcon name="i-lucide-minus" class="w-3.5 h-3.5" />
-                </button>
-                <span class="text-sm font-semibold text-foreground min-w-[1.5rem] text-center">{{ quantity }}</span>
-                <button
-                  type="button"
-                  class="w-7 h-7 flex items-center justify-center border border-border text-foreground hover:bg-border/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                  :disabled="quantity >= maxQuantity"
-                  @click="incrementQuantity"
-                >
-                  <UIcon name="i-lucide-plus" class="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              <span> NPR {{ formatPrice(pricing.subtotal) }} </span>
-            </div>
-            <div
-              v-if="showDiscount"
-              class="flex justify-between text-sm font-normal text-secondary-500 dark:text-secondary-400"
-            >
-              <h2>{{ discountType }} ({{ activeDiscount }}%)</h2>
-              <p>- NPR {{ formatPrice(pricing.discountAmount) }}</p>
+        <base-booking-summary
+          :title="session.name"
+          :price="formatPrice(pricing.subtotal)"
+          :total="formatPrice(pricing.finalPrice)"
+          :note="quantity > 1 ? `NPR ${formatPrice(session.price)} × ${quantity} tickets` : ''"
+          :details="overviewDetails"
+        >
+          <div v-if="isEventOrWorkshop" class="flex justify-between items-center text-sm text-foreground">
+            <span>Tickets</span>
+            <div class="flex items-center gap-3">
+              <button
+                type="button"
+                class="w-7 h-7 flex items-center justify-center border border-border text-foreground hover:bg-border/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                :disabled="quantity <= 1"
+                @click="decrementQuantity"
+              >
+                <UIcon name="i-lucide-minus" class="w-3.5 h-3.5" />
+              </button>
+              <span class="text-sm font-semibold text-foreground min-w-[1.5rem] text-center">{{ quantity }}</span>
+              <button
+                type="button"
+                class="w-7 h-7 flex items-center justify-center border border-border text-foreground hover:bg-border/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                :disabled="quantity >= maxQuantity"
+                @click="incrementQuantity"
+              >
+                <UIcon name="i-lucide-plus" class="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
-
-          <div class="flex justify-between items-center border-t border-border/40 pt-4 text-foreground text-xl md:text-2xl">
-            <span class="font-serif font-bold"> Total </span>
-            <span class="font-serif font-bold">
-              NPR <span class="font-number text-md font-normal">{{ formatPrice(pricing.finalPrice) }}</span>
-            </span>
+          <div
+            v-if="showDiscount"
+            class="flex justify-between text-sm text-muted-foreground"
+          >
+            <span>{{ discountType }} ({{ activeDiscount }}%)</span>
+            <span>- NPR {{ formatPrice(pricing.discountAmount) }}</span>
           </div>
+        </base-booking-summary>
 
-          <div class="border-b border-border/40 pb-6 mb-8" />
-        </div>
-
-        <div class="flex flex-col sm:flex-row justify-end gap-2 mt-auto">
-          <div class="flex flex-col sm:flex-row gap-2">
-            <base-button
-              class="bg-black dark:bg-black hover:bg-black/70"
-              @click="addToCart"
-            >
-              ADD TO CART
-            </base-button>
-
-            <base-button @click="proceedToCheckout">
-              PROCEED TO CHECKOUT
-            </base-button>
-          </div>
-        </div>
+        <base-booking-actions
+          :show-back="false"
+          @add-to-cart="addToCart"
+          @checkout="proceedToCheckout"
+        />
       </div>
     </div>
   </base-modal>

@@ -7,6 +7,8 @@ import * as z from "zod";
 import { useNotification } from "~/composables/use-notification";
 import { useAuthStore } from "~/stores/auth";
 import { useCartStore } from "~/stores/cart";
+import { getRecipientDetails } from "~/utils/cart";
+import { formatDateWithDay, formatPrice, formatTime } from "~/utils/format";
 import { calculatePrice } from "~/utils/helper";
 import { getMembershipBenefits } from "~/utils/membership";
 import { formatSessionLocation } from "~/utils/session";
@@ -83,6 +85,19 @@ const pricing = computed(() =>
     discount: activeDiscount.value,
   }),
 );
+
+const overviewDetails = computed(() => [
+  ...getRecipientDetails(state.recipient),
+  { icon: "i-lucide-calendar", text: formatDateWithDay(sessionDateStr) },
+  {
+    icon: "i-lucide-clock",
+    text: `${formatTime(props.session.startTime)} – ${formatTime(props.session.endTime)}`,
+  },
+  {
+    icon: "i-lucide-map-pin",
+    text: formatSessionLocation(props.session.venue, props.session.venueType),
+  },
+].filter(detail => detail.text));
 
 const bookingItem = computed(() => ({
   referenceId: props.session.id,
@@ -167,12 +182,12 @@ function proceedToCheckout() {
     class="dark:bg-nirvana-mist"
     @close="close"
   >
-    <div class="p-6 md:p-12">
+    <div class="p-4 md:p-6">
       <base-form-stepper
         :steps="steps"
         :current-step="currentStep"
         orientation="horizontal"
-        class="mb-8"
+        class="mb-4 sm:mb-8"
         @select="goToStep"
       />
 
@@ -233,85 +248,35 @@ function proceedToCheckout() {
           </div>
 
           <div v-else key="overview">
-            <div class="mb-8">
-              <h2 class="text-3xl font-serif text-foreground mb-3">
-                Review Your Gift Booking
+            <div class="mb-4 sm:mb-6">
+              <h2 class="text-3xl font-serif text-foreground sm:mb-3">
+                Review Your Gift
               </h2>
-              <p class="text-xs text-[#A08860]">
-                Please check the gift details before confirming
+              <p class="hidden sm:block text-xs text-[#A08860]">
+                Please check the details before you go on.
               </p>
             </div>
 
-            <h3
-              class="text-[10px] font-bold tracking-widest uppercase text-[#A08860] mb-2"
+            <base-booking-summary
+              :title="session.name"
+              :price="formatPrice(pricing.subtotal)"
+              :total="formatPrice(pricing.finalPrice)"
+              :details="overviewDetails"
             >
-              GIFT BOOKING OVERVIEW
-            </h3>
-            <div class="flex gap-2 text-secondary-500">
-              <div class="flex gap-1">
-                <UIcon name="i-lucide-user" class="w-3.5 h-3.5" />
-                <p class="text-xs text-secondary-500 mb-4">
-                  {{ state.recipient.fullName }}
-                </p>
-              </div>
-              <div class="flex gap-1">
-                <UIcon name="i-lucide-mail" class="w-3.5 h-3.5" />
-                <p class="text-xs text-secondary-500 mb-4">
-                  {{ state.recipient.email }}
-                </p>
-              </div>
-              <div v-if="state.recipient.phone" class="flex gap-1">
-                <UIcon name="i-lucide-phone" class="w-3.5 h-3.5" />
-                <p class="text-xs text-secondary-500 mb-4">
-                  {{ state.recipient.phone }}
-                </p>
-              </div>
-            </div>
-
-            <div class="border-y border-border/40 py-4">
-              <h4 class="font-serif text-lg font-medium text-foreground mb-5">
-                Overview
-              </h4>
-              <div
-                class="flex justify-between items-center text-sm text-foreground"
-              >
-                <span>{{ session.name }}</span>
-                <span>NPR {{ formatPrice(pricing.subtotal) }}</span>
-              </div>
               <div
                 v-if="pricing.discountAmount > 0"
-                class="flex justify-between items-center text-sm text-muted-foreground mt-3"
+                class="flex justify-between text-sm text-muted-foreground"
               >
                 <span>Discount ({{ activeDiscount }}%)</span>
                 <span>- NPR {{ formatPrice(pricing.discountAmount) }}</span>
               </div>
-              <div
-                class="flex justify-between items-center border-t border-border/40 pt-4 mt-4 text-foreground text-2xl"
-              >
-                <span class="font-serif font-bold">Total</span>
-                <span class="font-number font-bold">NPR {{ formatPrice(pricing.finalPrice) }}</span>
-              </div>
-            </div>
+            </base-booking-summary>
 
-            <div class="flex flex-col sm:flex-row justify-between gap-4 mt-8">
-              <base-button variant="outline" @click="currentStep = 0">
-                Back
-              </base-button>
-              <div class="flex flex-col sm:flex-row gap-2 sm:gap-4">
-                <base-button
-                  class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none bg-[#1C1C1C] hover:bg-[#111111] dark:bg-black dark:hover:bg-[#111] text-white"
-                  @click="addToCart"
-                >
-                  Add To Cart
-                </base-button>
-                <base-button
-                  class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none bg-[#A08860] hover:bg-[#8c7550] text-white"
-                  @click="proceedToCheckout"
-                >
-                  Proceed To Checkout
-                </base-button>
-              </div>
-            </div>
+            <base-booking-actions
+              @back="currentStep = 0"
+              @add-to-cart="addToCart"
+              @checkout="proceedToCheckout"
+            />
           </div>
         </Transition>
       </UForm>

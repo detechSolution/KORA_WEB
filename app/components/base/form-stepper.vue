@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, ref, watch } from "vue";
 import { ICONS } from "~/config/icons";
 
 type Step = {
@@ -24,6 +25,13 @@ const emit = defineEmits<{
   (e: "select", step: number): void;
 }>();
 
+// Every step starts at its top, also when the step before was scrolled down.
+const root = ref<HTMLElement | null>(null);
+watch(() => props.currentStep, async () => {
+  await nextTick();
+  root.value?.scrollIntoView({ block: "start" });
+});
+
 function getStepLabel(step: Step) {
   return step.label ?? step.title ?? "";
 }
@@ -31,7 +39,8 @@ function getStepLabel(step: Step) {
 
 <template>
   <div
-    class="flex shrink-0"
+    ref="root"
+    class="flex shrink-0 scroll-mt-12"
     :class="[
       orientation === 'vertical'
         ? 'flex-col sm:w-56 xl:w-64 sm:border-r sm:border-border sm:pr-8'

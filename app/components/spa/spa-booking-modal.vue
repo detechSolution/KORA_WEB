@@ -11,8 +11,9 @@ import { useAuthStore } from "~/stores/auth";
 import { useCartStore } from "~/stores/cart";
 import { useSpaStore } from "~/stores/spa";
 
+import { getCartItemPlace } from "~/utils/cart";
 import { getApiErrorMessage } from "~/utils/error";
-import { formatDate, formatPrice } from "~/utils/format";
+import { formatDate, formatDateWithDay, formatPrice, formatTime } from "~/utils/format";
 import { calculatePrice } from "~/utils/helper";
 import {
   getEffectiveDiscount,
@@ -295,6 +296,21 @@ const pricing = computed(() => {
   });
 });
 
+// What the customer checks before adding the treatment to the cart.
+const overviewDetails = computed(() => {
+  return [
+    { icon: "i-lucide-calendar", text: formatDateWithDay(formatDate(state.selectedDate, "YYYY-MM-DD")) },
+    {
+      icon: "i-lucide-clock",
+      text: `${formatTime(state.selectedTime ?? "")} (${state.selectedSpa?.duration} ${state.selectedSpa?.timeUnit})`,
+    },
+    {
+      icon: "i-lucide-map-pin",
+      text: getCartItemPlace({ type: "spa", roomPreference: state.roomPreference }),
+    },
+  ];
+});
+
 const spaItem = computed(() => ({
   parentId: state.selectedSpa?.referenceId,
   title: state.selectedSpa?.name,
@@ -396,7 +412,7 @@ watch(
           :steps="steps"
           :current-step="currentStep"
           orientation="horizontal"
-          class="mb-8"
+          class="mb-4 sm:mb-8"
           @select="goToStep"
         />
 
@@ -671,100 +687,56 @@ watch(
               key="step3"
               class="flex flex-col"
             >
-              <div class="mb-8">
+              <div class="mb-6">
                 <h2 class="text-3xl font-serif text-foreground mb-3">
                   Review Your Booking
                 </h2>
                 <p class="text-xs text-[#A08860]">
-                  Please check your reservation details before confirming
+                  Please check the details before you go on.
                 </p>
               </div>
-              <h3
-                class="text-[10px] font-bold tracking-widest uppercase text-[#A08860] mb-4"
+              <base-booking-summary
+                :title="state.selectedSpa?.name"
+                :price="formatPrice(pricing.subtotal)"
+                :total="formatPrice(pricing.finalPrice)"
+                :note="guestCount > 1 ? `NPR ${formatPrice(state.selectedSpa?.price)} × ${guestCount} people` : ''"
+                :details="overviewDetails"
               >
-                BOOKING OVERVIEW
-              </h3>
-
-              <div class="border-t border-border/40 pt-6">
-                <h4 class="font-serif text-lg font-medium text-foreground mb-6">
-                  Overview
-                </h4>
-
-                <div class="flex flex-col gap-4 mb-6">
-                  <div
-                    class="flex justify-between items-center text-sm text-foreground"
-                  >
-                    <span>
-                      {{ state.selectedSpa?.name }} (NPR
-                      {{ state.selectedSpa?.price }} &times; {{ guestCount }})
-                    </span>
-                    <span>NPR {{ formatPrice(pricing.subtotal) }}</span>
-                  </div>
-
-                  <div
-                    v-if="showDiscount"
-                    class="flex justify-between text-sm font-normal text-secondary-500 dark:text-secondary-400"
-                  >
-                    <h2>{{ discountType }} ({{ activeDiscount }}%)</h2>
-                    <p>- NPR {{ formatPrice(pricing.discountAmount) }}</p>
-                  </div>
-                </div>
-
                 <div
-                  class="flex justify-between items-center border-t border-border/40 pt-4 text-foreground text-2xl"
+                  v-if="showDiscount"
+                  class="flex justify-between text-sm text-muted-foreground"
                 >
-                  <span class="font-serif font-bold">Total</span>
-                  <span class="font-number font-bold">
-                    NPR {{ formatPrice(pricing.finalPrice) }}
-                  </span>
+                  <span>{{ discountType }} ({{ activeDiscount }}%)</span>
+                  <span>- NPR {{ formatPrice(pricing.discountAmount) }}</span>
                 </div>
-                <div class="border-b border-border/40 pb-6 mb-8" />
-              </div>
+              </base-booking-summary>
             </div>
           </Transition>
         </UForm>
 
         <div
-          class="flex gap-2 sm:gap-4 mt-8"
-          :class="[
-            currentStep === 0 ? 'justify-end' : 'justify-between',
-            currentStep < steps.length - 1
-              ? 'flex-row sticky bottom-0 z-10 py-4 border-t border-border/40 bg-nirvana-mist dark:bg-secondary-900'
-              : 'flex-col sm:flex-row',
-          ]"
+          v-if="currentStep < steps.length - 1"
+          class="flex gap-2 sm:gap-4 mt-8 sticky bottom-0 z-10 py-4 border-t border-border/40 bg-nirvana-mist dark:bg-secondary-900"
+          :class="currentStep === 0 ? 'justify-end' : 'justify-between'"
         >
           <base-button variant="outline" @click="previousStep">
             Back
           </base-button>
 
           <base-button
-            v-if="currentStep < steps.length - 1"
-            class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none text-white"
-            :class="
-              currentStep === 0
-                ? 'ml-auto bg-[#A08860] hover:bg-[#8c7550]'
-                : 'bg-[#A08860] hover:bg-[#8c7550]'
-            "
+            class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none bg-[#A08860] hover:bg-[#8c7550] text-white"
+            :class="{ 'ml-auto': currentStep === 0 }"
             @click="nextStep"
           >
             NEXT
           </base-button>
-
-          <div v-else class="flex flex-col sm:flex-row gap-2 sm:gap-4">
-            <base-button
-              class="bg-black dark:bg-black hover:bg-black/70"
-              @click="addToCart"
-            >
-              ADD TO CART
-            </base-button>
-            <base-button
-              class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none bg-[#A08860] hover:bg-[#8c7550] text-white"
-              @click="proceedToCheckout"
-            >
-              PROCEED TO CHECKOUT
-            </base-button>
-          </div>
         </div>
+        <base-booking-actions
+          v-else
+          @back="previousStep"
+          @add-to-cart="addToCart"
+          @checkout="proceedToCheckout"
+        />
       </div>
     </div>
   </base-modal>
