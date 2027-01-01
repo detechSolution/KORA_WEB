@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { DateValue } from "@internationalized/date";
 import { getLocalTimeZone, today } from "@internationalized/date";
-import { computed, reactive, ref, watch } from "vue";
+import { computed, nextTick, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import * as z from "zod";
 import { useNotification } from "~/composables/use-notification";
@@ -246,11 +246,23 @@ async function fetchAvailableTimes() {
   }
 }
 
+// After a day is pressed, slide down to its times: they are below the calendar.
+const timeSection = ref<HTMLElement | null>(null);
+async function showTimes() {
+  await nextTick();
+  timeSection.value?.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    block: "start",
+  });
+}
+
 watch(
   () => state.selectedDate,
-  () => {
+  async (date) => {
     state.selectedTime = undefined;
-    void fetchAvailableTimes();
+    await fetchAvailableTimes();
+    if (date)
+      await showTimes();
   },
 );
 </script>
@@ -409,7 +421,7 @@ watch(
                 }"
               />
             </UFormField>
-            <div v-if="state.selectedDate">
+            <div v-if="state.selectedDate" ref="timeSection">
               <p class="text-primary-700 font-medium text-sm mb-4">
                 SELECT TIME
               </p>
