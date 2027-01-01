@@ -7,6 +7,7 @@ import { useNotification } from "~/composables/use-notification";
 import { useMemberStore } from "~/stores/member";
 import { getApiErrorMessage } from "~/utils/error";
 import { formatTime } from "~/utils/format";
+import { getBadgeClass } from "~/utils/helper";
 import { getSessionPath } from "~/utils/session";
 
 const props = defineProps<{
@@ -100,16 +101,7 @@ const isTodayBooking = computed(() => {
   return props.booking.bookingDate.slice(0, 10) === todayInNepal;
 });
 
-const badgeClass = computed(() => {
-  const type = normalizedType.value;
-  if (["session", "class", "event", "workshop"].includes(type))
-    return "bg-[#3D1E62] text-[#D8B4FE]";
-  if (type === "spa")
-    return "bg-[#1B3B36] text-[#6EE7B7]";
-  if (type === "passes" || type === "pass")
-    return "bg-[#1E3A8A] text-[#93C5FD]";
-  return "bg-stone-800 text-stone-300";
-});
+const badgeClass = computed(() => getBadgeClass(normalizedType.value));
 
 const displayTicketCount = computed(() => {
   if (isCancelledTab.value) {

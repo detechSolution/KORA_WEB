@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import type { ScheduleEvent } from "~/data/schedules";
 import { computed, onMounted, reactive, ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useNotification } from "~/composables/use-notification";
 import { usePagination } from "~/composables/use-pagination";
 import useScreen from "~/composables/use-screen.js";
 import { useSessionStore } from "~/stores/session";
 import { getNepalDateString } from "~/utils/common";
 import { getApiErrorMessage } from "~/utils/error";
-import { formatDate, normalizeDateTime } from "~/utils/format";
-import { formatSessionLocation, getSessionPath } from "~/utils/session";
+import { formatDate, formatPrice, normalizeDateTime } from "~/utils/format";
+import { formatSessionLocation, getQueryDate, getSessionPath } from "~/utils/session";
 import MobileSchedule from "./mobile.vue";
 
 definePageMeta({
@@ -24,11 +24,11 @@ useSeoMeta({
 const sessionStore = useSessionStore();
 const { pagination } = usePagination(100);
 const { error: showError } = useNotification();
+const route = useRoute();
 const router = useRouter();
 const { isMobile } = useScreen();
 
 const loading = ref(false);
-const weekOffset = ref(0);
 const search = reactive({
   session: "all",
 });
@@ -62,7 +62,7 @@ const sessions = computed(() => {
     spotsLeft: session.remainingSpots,
     spotsFilled: session.capacity - session.remainingSpots,
     capacity: session.capacity,
-    price: `NPR ${session.price}`,
+    price: `NPR ${formatPrice(session.price)}`,
   }));
 });
 
@@ -98,6 +98,14 @@ function toMinutes(timeKey: string) {
 
 const todayDate = new Date(`${getNepalDateString()}T00:00:00`);
 const baseWeekStart = startOfWeek(todayDate);
+
+// Coming back from a session, the address holds the day it was opened from.
+const returnDate = getQueryDate(route.query.date);
+const weekOffset = ref(
+  returnDate
+    ? Math.round((startOfWeek(new Date(`${returnDate}T00:00:00`)).getTime() - baseWeekStart.getTime()) / (7 * 24 * 60 * 60 * 1000))
+    : 0,
+);
 
 const currentWeekStart = computed(() =>
   addDays(baseWeekStart, weekOffset.value * 7),
@@ -197,7 +205,7 @@ function getEventsForCell(day: Date, timeKey: string) {
 function formatTime(value: string | Date) {
   const date = value instanceof Date ? value : new Date(value);
   return date.toLocaleTimeString("en-US", {
-    hour: "2-digit",
+    hour: "numeric",
     minute: "2-digit",
   });
 }
@@ -224,7 +232,9 @@ async function getSessionsList() {
   }
 }
 
-function handleDetailSessionView(session: ScheduleEvent) {
+async function handleDetailSessionView(session: ScheduleEvent) {
+  // Keep the day in the address, so going back opens the same week.
+  await router.replace({ query: { ...route.query, date: formatDate(new Date(session.start), "YYYY-MM-DD") } });
   router.push(getSessionPath(session.title, session.id));
 }
 
@@ -457,18 +467,18 @@ onMounted(() => {
                               :color="getProgressColor(event.type)"
                             />
                             <div
-                              class="flex items-center justify-between dark:border-stone-800/60 text-[10px]"
+                              class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 dark:border-stone-800/60 text-[10px]"
                             >
                               <div
-                                class="flex items-center gap-1.5 text-secondary-500 dark:text-secondary-200"
+                                class="flex items-center gap-1 whitespace-nowrap tracking-tight text-secondary-500 dark:text-secondary-200"
                               >
                                 <UIcon
                                   name="i-lucide-users"
-                                  class="w-3.5 h-3.5"
+                                  class="w-3 h-3 shrink-0"
                                 />
                                 {{ event.spotsLeft }} spot{{ event.spotsLeft !== 1 ? 's' : '' }} left
                               </div>
-                              <div class="text-foreground font-serif text-xs">
+                              <div class="ml-auto shrink-0 whitespace-nowrap text-foreground font-number font-semibold text-[11px]">
                                 {{ event.price }}
                               </div>
                             </div>

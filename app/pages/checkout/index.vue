@@ -756,6 +756,7 @@ onUnmounted(() => {
             <base-button
               leading-icon="i-lucide-lock"
               class="uppercase self-end flex tracking-widest font-bold px-8 rounded-none"
+              :class="{ 'w-full sm:w-auto': step !== 2 }"
               :loading="loading"
               @click="handlePayNowClick"
             >
@@ -786,6 +787,7 @@ onUnmounted(() => {
             <base-button
               trailing-icon="i-lucide-arrow-right"
               class="uppercase self-end flex tracking-widest font-bold px-8 rounded-none"
+              :class="{ 'w-full sm:w-auto': step !== 2 }"
               @click="handlePayNowClick"
             >
               PAY NOW

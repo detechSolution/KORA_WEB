@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Booking } from "~/data/profile";
 import type { MemberBookingItem } from "~/types/member";
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import z from "zod";
 import { useNotification } from "~/composables/use-notification";
@@ -222,9 +222,22 @@ watch(() => profileForm.phone, clearApiError);
 const profileFormRef = ref<InstanceType<typeof UForm> | null>(null);
 const loadingProfile = ref(false);
 
+// On phones the content is below the menu: slide down to it after a press.
+const tabContent = ref<HTMLElement | null>(null);
+async function showTabContent() {
+  if (window.matchMedia("(min-width: 1024px)").matches)
+    return;
+  await nextTick();
+  tabContent.value?.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    block: "start",
+  });
+}
+
 function handleProfileTabClick(tab: "info" | "bookings" | "pass" | "password") {
   router.push({ query: { tab } });
   activeSidebarTab.value = tab;
+  void showTabContent();
 
   if (tab === "pass") {
     const cachedUser = authStore.user;
@@ -451,9 +464,9 @@ const user = computed(() => {
         || authStore.user?.membership?.plan?.name
         || "",
       billing: membershipData.value
-        ? `${membershipData.value.currency} ${membershipData.value.price}`
+        ? `${membershipData.value.currency} ${formatPrice(membershipData.value.price)}`
         : authStore.user?.membership
-          ? `${authStore.user.membership.plan?.currency || "NPR"} ${authStore.user.membership.option?.price || ""}`
+          ? `${authStore.user.membership.plan?.currency || "NPR"} ${authStore.user.membership.option?.price ? formatPrice(authStore.user.membership.option.price) : ""}`
           : "",
       benefit: membershipData.value?.memberBenefitPercent
         ? `${membershipData.value.memberBenefitPercent}% off`
@@ -567,6 +580,16 @@ const filteredPasses = computed(() => {
   return passes.filter(p => p.status.toUpperCase() === activePassTab.value);
 });
 
+// With a membership or a pass no other pass can be bought (same rule as on the
+// Membership page), so the button is replaced by the reason.
+const noNewPassReason = computed(() => {
+  if (authStore.user?.membership?.membershipPlanId)
+    return "Your membership already includes what a pass offers.";
+  if (filteredPasses.value.length > 0)
+    return "You can get a new pass after this one ends.";
+  return "";
+});
+
 watch(activeTab, async () => {
   pagination.value.page = 1;
   await fetchBookings();
@@ -598,7 +621,11 @@ onMounted(async () => {
   }
 
   await memberStore.getDashboard();
-  await fetchBookings();
+  // Nothing today but bookings later: open those (the watch on activeTab loads them).
+  if (activeTab.value === "TODAY" && !user.value.stats.todayBookings && user.value.stats.upcoming)
+    activeTab.value = "UPCOMING";
+  else
+    await fetchBookings();
 
   if (
     route.query.verify === "true"
@@ -669,13 +696,13 @@ onMounted(async () => {
       </div>
 
       <!-- Stats Row -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+      <div class="grid grid-cols-3 gap-2 sm:gap-6 mb-8 md:mb-16">
         <!-- Card 1 -->
         <div
-          class="bg-card border border-border rounded-sm p-6 flex flex-col justify-between h-28"
+          class="bg-card border border-border rounded-sm p-3 sm:p-6 flex flex-col justify-between h-20 sm:h-28"
         >
           <div
-            class="flex items-center gap-2 text-[10px] font-normal tracking-widest uppercase text-stone-400"
+            class="flex items-center gap-1.5 sm:gap-2 text-[10px] font-normal tracking-wide sm:tracking-widest uppercase text-stone-500 dark:text-stone-400"
           >
             <UIcon
               name="i-lucide-calendar"
@@ -683,30 +710,30 @@ onMounted(async () => {
             />
             TOTAL
           </div>
-          <div class="font-serif text-3xl text-foreground">
+          <div class="font-serif lining-nums text-2xl sm:text-3xl text-foreground">
             {{ user.stats.totalBookings }}
           </div>
         </div>
         <!-- Card 2 -->
         <div
-          class="bg-card border border-border rounded-sm p-6 flex flex-col justify-between h-28"
+          class="bg-card border border-border rounded-sm p-3 sm:p-6 flex flex-col justify-between h-20 sm:h-28"
         >
           <div
-            class="flex items-center gap-2 text-[10px] font-normal tracking-widest uppercase text-stone-400"
+            class="flex items-center gap-1.5 sm:gap-2 text-[10px] font-normal tracking-wide sm:tracking-widest uppercase text-stone-500 dark:text-stone-400"
           >
             <UIcon name="i-lucide-clock" class="w-3.5 h-3.5 text-[#B59A6D]" />
             UPCOMING
           </div>
-          <div class="font-serif text-3xl text-foreground">
+          <div class="font-serif lining-nums text-2xl sm:text-3xl text-foreground">
             {{ user.stats.upcoming }}
           </div>
         </div>
         <!-- Card 3 -->
         <div
-          class="bg-card border border-border rounded-sm p-6 flex flex-col justify-between h-28"
+          class="bg-card border border-border rounded-sm p-3 sm:p-6 flex flex-col justify-between h-20 sm:h-28"
         >
           <div
-            class="flex items-center gap-2 text-[10px] font-normal tracking-widest uppercase text-stone-400"
+            class="flex items-center gap-1.5 sm:gap-2 text-[10px] font-normal tracking-wide sm:tracking-widest uppercase text-stone-500 dark:text-stone-400"
           >
             <UIcon
               name="i-lucide-x-square"
@@ -714,7 +741,7 @@ onMounted(async () => {
             />
             CANCELLED
           </div>
-          <div class="font-serif text-3xl text-foreground">
+          <div class="font-serif lining-nums text-2xl sm:text-3xl text-foreground">
             {{ user.stats.canceled }}
           </div>
         </div>
@@ -773,7 +800,7 @@ onMounted(async () => {
         </div>
 
         <!-- Content -->
-        <div class="flex-1">
+        <div ref="tabContent" class="flex-1 min-w-0 scroll-mt-36">
           <!-- MY INFO CONTENT -->
           <div v-if="activeSidebarTab === 'info'" class="flex flex-col gap-10">
             <!-- Email Verification Pending Notice -->
@@ -966,7 +993,7 @@ onMounted(async () => {
                   >
                     BILLING
                   </div>
-                  <div class="text-xl text-foreground font-serif">
+                  <div class="text-xl text-foreground font-number">
                     {{ user.membership.billing }}
                   </div>
                 </div>
@@ -1222,12 +1249,16 @@ onMounted(async () => {
                   <UIcon name="i-lucide-ticket" class="w-4 h-4" />
                   MY PASSES
                 </h3>
-                <p class="text-sm text-stone-400 font-light">
-                  View and manage your active and past passes.
+                <p class="text-sm text-stone-500 dark:text-stone-400 font-light">
+                  View your active and upcoming passes.
+                </p>
+                <p v-if="noNewPassReason" class="mt-1 text-sm text-stone-500 dark:text-stone-400 font-light">
+                  {{ noNewPassReason }}
                 </p>
               </div>
               <base-button
-                :to="{ path: '/membership?tab=passes', query: { tab: 'passes' } }"
+                v-if="!noNewPassReason"
+                :to="{ path: '/membership', query: { tab: 'passes' } }"
               >
                 PURCHASE NEW PASS
               </base-button>
@@ -1293,22 +1324,6 @@ onMounted(async () => {
                           {{ pass.name }}
                         </div>
                       </div>
-                      <div>
-                        <div
-                          class="text-[9px] font-bold tracking-widest uppercase text-stone-500 mb-1"
-                        >
-                          PURCHASED ON
-                        </div>
-                        <div
-                          class="flex items-center gap-2 text-sm text-foreground"
-                        >
-                          <UIcon
-                            name="i-lucide-calendar"
-                            class="w-4 h-4 text-stone-400"
-                          />
-                          {{ formatDate(pass.startsOn) }}
-                        </div>
-                      </div>
                     </div>
 
                     <div
@@ -1344,7 +1359,7 @@ onMounted(async () => {
                           Total Price
                         </div>
                         <div class="text-sm text-foreground">
-                          {{ pass.currency }} {{ pass.price }}
+                          {{ pass.currency }} {{ formatPrice(pass.price) }}
                         </div>
                       </div>
                     </div>

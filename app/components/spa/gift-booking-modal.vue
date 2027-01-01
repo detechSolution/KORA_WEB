@@ -227,12 +227,18 @@ function close() {
 }
 
 function addToCart() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   cartStore.addToCart(spaItem.value);
   success({ message: "Gift spa service added to cart successfully!" });
   close();
 }
 
 function proceedToCheckout() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   cartStore.setCheckoutItemIds([cartStore.addToCart(spaItem.value)]);
   close();
   router.push("/checkout");

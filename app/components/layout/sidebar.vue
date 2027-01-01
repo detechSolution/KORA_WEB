@@ -283,7 +283,7 @@ onUnmounted(() => {
             class="flex justify-between items-center text-[8px] md:text-[9px] font-sans tracking-widest text-muted-foreground/50 uppercase"
           >
             <span>A Sanctuary for Conscious Living</span>
-            <span>© 2026 KORA</span>
+            <span>© {{ new Date().getFullYear() }} KORA</span>
           </div>
         </div>
       </div>

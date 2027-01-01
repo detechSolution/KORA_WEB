@@ -334,11 +334,18 @@ const spaItem = computed(() => ({
 }));
 
 function addToCart() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   cartStore.addToCart(spaItem.value);
   success({ message: "Item added to cart successfully!" });
+  close();
 }
 
 function proceedToCheckout() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   cartStore.setCheckoutItemIds([cartStore.addToCart(spaItem.value)]);
   success({ message: "Item added to cart successfully!" });
   router.push("/checkout");
@@ -576,7 +583,7 @@ watch(
                           class="text-2xl font-sans text-foreground mt-3"
                           :class="state.selectedSpa?.id === duration.id && 'text-white'"
                         >
-                          <span>NPR </span>{{ duration.price }}
+                          <span>NPR </span>{{ formatPrice(duration.price) }}
                         </p>
                       </div>
                     </div>

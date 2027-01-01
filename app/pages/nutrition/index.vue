@@ -20,7 +20,7 @@ useSeoMeta({
     <div class="relative mb-16">
       <class-header label="" title="Nutrition">
         <p
-          class="text-muted-foreground font-light text-sm md:text-base leading-relaxed text-justify"
+          class="text-muted-foreground font-light text-sm md:text-base leading-relaxed sm:text-justify"
         >
           Welcome to the culinary axis of the KORA Sanctuary. Cafe NORI is an
           intentional dining space engineered for high-performance athletes,

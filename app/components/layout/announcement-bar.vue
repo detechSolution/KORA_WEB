@@ -25,25 +25,23 @@ function dismiss() {
       <div
         class="relative max-w-400 mx-auto px-4 md:px-8 lg:px-12 pr-10 sm:pr-4"
       >
-        <!-- Mobile layout: 2-line stacked -->
-        <div class="flex sm:hidden flex-col items-start justify-center h-14 gap-0.5">
-          <!-- Line 1: Opening Soon -->
-          <span class="text-[9px] font-semibold tracking-[0.22em] uppercase text-primary-800 leading-none">
-            Opening Soon
-          </span>
-          <!-- Line 2: Location + CTA -->
-          <div class="flex items-center justify-between w-full gap-2">
-            <span class="text-[9px] font-medium tracking-[0.15em] uppercase text-foreground/70 leading-none">
+        <!-- Mobile layout: text on the left, link and x on one line with its middle -->
+        <div class="flex sm:hidden items-center justify-between h-12 gap-2">
+          <div class="flex flex-col gap-1 text-[9px] uppercase leading-none">
+            <span class="font-semibold tracking-[0.22em] text-primary-800">
+              Opening Soon
+            </span>
+            <span class="font-medium tracking-[0.15em] max-[389px]:tracking-[0.1em] text-foreground/70 whitespace-nowrap">
               Hattigauda, Kathmandu
             </span>
-            <NuxtLink
-              to="/priority-access"
-              class="shrink-0 inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.15em] text-primary underline underline-offset-2 active:scale-95 transition-all duration-200 whitespace-nowrap focus:outline-none"
-            >
-              Request Priority Access
-              <UIcon name="i-lucide-arrow-right" class="w-3 h-3" />
-            </NuxtLink>
           </div>
+          <NuxtLink
+            to="/priority-access"
+            class="shrink-0 inline-flex items-center gap-1 py-2 text-[9px] font-semibold uppercase tracking-[0.15em] max-[389px]:tracking-[0.08em] leading-none text-primary underline underline-offset-2 active:scale-95 transition-all duration-200 whitespace-nowrap focus:outline-none"
+          >
+            Request Priority Access
+            <UIcon name="i-lucide-arrow-right" class="w-3 h-3 max-[389px]:hidden" />
+          </NuxtLink>
         </div>
 
         <!-- Desktop layout: single row -->
@@ -67,11 +65,11 @@ function dismiss() {
 
       <!-- Dismiss button -->
       <button
-        class="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center text-foreground/40 hover:text-foreground/80 transition-colors duration-200 cursor-pointer focus:outline-none"
+        class="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-6 sm:h-6 flex items-center justify-center text-foreground/60 sm:text-foreground/40 hover:text-foreground/80 transition-colors duration-200 cursor-pointer focus:outline-none"
         aria-label="Dismiss announcement"
         @click="dismiss"
       >
-        <UIcon name="i-lucide-x" class="w-3.5 h-3.5" />
+        <UIcon name="i-lucide-x" class="w-4 h-4 sm:w-3.5 sm:h-3.5" />
       </button>
     </div>
   </Transition>

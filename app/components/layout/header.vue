@@ -141,7 +141,7 @@ onUnmounted(() => {
       props.class,
     ]"
   >
-    <div class="max-w-400 h-25 mx-auto flex items-center justify-between">
+    <div class="max-w-400 h-12 sm:h-25 mx-auto flex items-center justify-between">
       <!-- Left: Menu Trigger -->
       <div class="flex-1 flex items-center" :class="getColorClass?.text">
         <button

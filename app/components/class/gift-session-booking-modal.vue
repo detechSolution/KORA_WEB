@@ -160,12 +160,18 @@ function nextStep() {
 }
 
 function addToCart() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   cartStore.addToCart(bookingItem.value);
   success({ message: `Gift ${props.session.type || "session"} added to cart successfully!` });
   close();
 }
 
 function proceedToCheckout() {
+  // Ignore a second click while the window closes.
+  if (!props.isOpen)
+    return;
   cartStore.setCheckoutItemIds([cartStore.addToCart(bookingItem.value)]);
   close();
   router.push("/checkout");

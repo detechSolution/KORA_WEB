@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { CalendarDate } from "@internationalized/date";
-import { computed, onMounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useNotification } from "~/composables/use-notification";
 import { usePagination } from "~/composables/use-pagination";
 import { useSessionStore } from "~/stores/session";
 import { getNepalDateString } from "~/utils/common";
 import { getApiErrorMessage } from "~/utils/error";
-import { formatDate } from "~/utils/format";
-import { formatSessionLocation, getSessionPath } from "~/utils/session";
+import { formatDate, formatPrice } from "~/utils/format";
+import { formatSessionLocation, getQueryDate, getSessionPath } from "~/utils/session";
 
 type SessionType = "event" | "class" | "workshop";
 
@@ -45,9 +45,12 @@ const loading = ref(false);
 const sessionStore = useSessionStore();
 const { pagination } = usePagination(100);
 const { error: showError } = useNotification();
+const route = useRoute();
 const router = useRouter();
 
-const currentDate = new Date(`${getNepalDateString()}T00:00:00`);
+// Coming back from a session, the address holds the day it was opened from.
+const returnDate = getQueryDate(route.query.date);
+const currentDate = new Date(`${returnDate ?? getNepalDateString()}T00:00:00`);
 
 const displayedMonth = ref(
   new CalendarDate(currentDate.getFullYear(), currentDate.getMonth() + 1, 1),
@@ -120,7 +123,9 @@ async function getSessionsList() {
   }
 }
 
-function handleDetailSessionView(session: Session) {
+async function handleDetailSessionView(session: Session) {
+  // Keep the day in the address, so going back opens the same day.
+  await router.replace({ query: { ...route.query, date: session.sessionDate } });
   router.push(getSessionPath(session.name || session.title || "session", session.id));
 }
 
@@ -175,6 +180,19 @@ const filteredSessions = computed(() => {
 
   return sessions.value.filter(session => session.sessionDate === date);
 });
+
+// The sessions are below the calendar: slide down to them after a day with
+// sessions is pressed. On an empty day the calendar stays in view.
+const sessionSection = ref<HTMLElement | null>(null);
+async function showSessions(smooth = true) {
+  await nextTick();
+  if (filteredSessions.value.length === 0)
+    return;
+  sessionSection.value?.scrollIntoView({
+    behavior: !smooth || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    block: "start",
+  });
+}
 
 // const selectedDateCounts = computed(() => {
 //   return filteredSessions.value.reduce(
@@ -247,6 +265,8 @@ watch(displayedMonth, async (newMonth, oldMonth) => {
 
 onMounted(async () => {
   await getSessionsList();
+  if (returnDate)
+    await showSessions(false);
 });
 </script>
 
@@ -307,6 +327,7 @@ onMounted(async () => {
           cellTrigger:
             'w-full rounded-none flex flex-col h-8 w-8 p-1 sm:h-12 sm:w-12 sm:p-2 border border-border data-[outside-view]:invisible data-[selected=true]:bg-primary-700 ',
         }"
+        @update:model-value="showSessions()"
       >
         <template #day="{ day }">
           <div class="flex flex-col items-center justify-center w-full h-full">
@@ -340,7 +361,10 @@ onMounted(async () => {
       </UCalendar>
     </div>
 
-    <div class="-mx-4 sm:-mx-6 px-4 sm:px-6 py-8 min-h-[50vh]">
+    <div
+      ref="sessionSection"
+      class="-mx-4 sm:-mx-6 px-4 sm:px-6 py-8 min-h-[50vh] scroll-mt-28 sm:scroll-mt-36"
+    >
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-foreground font-semibold text-sm">
           {{ selectedDateLabel }}
@@ -383,10 +407,10 @@ onMounted(async () => {
           </h3>
 
           <div
-            class="flex flex-col gap-2 text-[11px] text-secondary-500 mb-4 font-medium"
+            class="flex flex-col gap-2 text-xs text-foreground/80 mb-4 font-medium"
           >
             <div class="flex items-center gap-2">
-              <UIcon name="i-lucide-clock" class="w-3.5 h-3.5 opacity-50" />
+              <UIcon name="i-lucide-clock" class="w-3.5 h-3.5 opacity-70" />
 
               <span>
                 {{ formatTimeString(session.startTime) }}
@@ -396,7 +420,7 @@ onMounted(async () => {
             </div>
 
             <div class="flex items-center gap-2">
-              <UIcon name="i-lucide-map-pin" class="w-3.5 h-3.5 opacity-50" />
+              <UIcon name="i-lucide-map-pin" class="w-3.5 h-3.5 opacity-70" />
 
               <span>
                 {{ getSessionLocation(session) }}
@@ -412,17 +436,17 @@ onMounted(async () => {
           />
 
           <div
-            class="flex justify-between items-center text-[10px] text-secondary-500 dark:text-secondary-200 font-medium"
+            class="flex justify-between items-center text-xs text-foreground/80 font-medium"
           >
             <div class="flex items-center gap-2">
-              <UIcon name="i-lucide-users" class="w-3.5 h-3.5 opacity-50" />
+              <UIcon name="i-lucide-users" class="w-3.5 h-3.5 opacity-70" />
 
               <span> {{ session.remainingSpots }} spot{{ session.remainingSpots !== 1 ? 's' : '' }} left </span>
             </div>
 
-            <span class="text-foreground font-serif text-xs">
+            <span class="text-foreground font-number font-semibold text-sm">
               {{ session.currency || "NPR" }}
-              {{ session.price }}
+              {{ formatPrice(session.price) }}
             </span>
           </div>
         </div>
