@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Booking } from "~/data/profile";
 import type { MemberBookingItem } from "~/types/member";
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import z from "zod";
 import { useNotification } from "~/composables/use-notification";
@@ -222,9 +222,22 @@ watch(() => profileForm.phone, clearApiError);
 const profileFormRef = ref<InstanceType<typeof UForm> | null>(null);
 const loadingProfile = ref(false);
 
+// On phones the content is below the menu: slide down to it after a press.
+const tabContent = ref<HTMLElement | null>(null);
+async function showTabContent() {
+  if (window.matchMedia("(min-width: 1024px)").matches)
+    return;
+  await nextTick();
+  tabContent.value?.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    block: "start",
+  });
+}
+
 function handleProfileTabClick(tab: "info" | "bookings" | "pass" | "password") {
   router.push({ query: { tab } });
   activeSidebarTab.value = tab;
+  void showTabContent();
 
   if (tab === "pass") {
     const cachedUser = authStore.user;
@@ -598,7 +611,11 @@ onMounted(async () => {
   }
 
   await memberStore.getDashboard();
-  await fetchBookings();
+  // Nothing today but bookings later: open those (the watch on activeTab loads them).
+  if (activeTab.value === "TODAY" && !user.value.stats.todayBookings && user.value.stats.upcoming)
+    activeTab.value = "UPCOMING";
+  else
+    await fetchBookings();
 
   if (
     route.query.verify === "true"
@@ -773,7 +790,7 @@ onMounted(async () => {
         </div>
 
         <!-- Content -->
-        <div class="flex-1">
+        <div ref="tabContent" class="flex-1 min-w-0 scroll-mt-36">
           <!-- MY INFO CONTENT -->
           <div v-if="activeSidebarTab === 'info'" class="flex flex-col gap-10">
             <!-- Email Verification Pending Notice -->
