@@ -18,30 +18,30 @@ export function getCartItemBadge(item: {
   if (["session", "class", "event", "workshop"].includes(normalized)) {
     return {
       label: rawType,
-      className: "bg-purple-900 dark:bg-purple-900/40 text-purple-300",
+      className: "bg-purple-900 dark:bg-purple-900/60 text-white",
     };
   }
   if (normalized === "spa") {
     return {
       label: rawType,
-      className: "bg-emerald-900 dark:bg-emerald-900/40 text-emerald-400",
+      className: "bg-emerald-900 dark:bg-emerald-900/60 text-white",
     };
   }
   if (normalized === "pass" || normalized === "passes") {
     return {
       label: rawType,
-      className: "bg-blue-900 dark:bg-blue-900/40 text-blue-400",
+      className: "bg-blue-900 dark:bg-blue-900/60 text-white",
     };
   }
   if (normalized === "membership") {
     return {
       label: rawType,
-      className: "bg-[#B59A6D] dark:bg-[#5D4A17] text-white",
+      className: "bg-[#8B6F3E] dark:bg-[#5D4A17] text-white",
     };
   }
 
   return {
     label: rawType,
-    className: "bg-stone-800 text-stone-300",
+    className: "bg-stone-800 text-white",
   };
 }
