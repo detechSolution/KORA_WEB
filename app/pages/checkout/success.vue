@@ -193,7 +193,7 @@ onMounted(async () => {
         class="w-full flex flex-wrap justify-center items-center gap-8 py-5 border-y border-border/40 mt-4 mb-2 z-10 text-[10px] md:text-xs text-muted-foreground uppercase tracking-widest font-semibold"
       >
         <div v-if="bookingCodeDisplay" class="flex flex-col items-center gap-1.5">
-          <span class="text-foreground/40">BOOKING CODE</span>
+          <span class="text-foreground/40">{{ bookingCodeDisplay.includes(",") ? "BOOKING CODES" : "BOOKING CODE" }}</span>
           <span class="text-[#B59A6D] font-bold">{{ bookingCodeDisplay }}</span>
         </div>
         <div v-if="checkoutCode" class="flex flex-col items-center gap-1.5">

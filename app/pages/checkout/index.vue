@@ -355,7 +355,7 @@ onUnmounted(() => {
               <div class="flex flex-col gap-6">
                 <div
                   v-for="item in cartItems"
-                  :key="item.referenceId"
+                  :key="item.cartId"
                   class="flex gap-4 pb-6 border-b border-border"
                 >
                   <div class="pt-1 shrink-0">
@@ -417,7 +417,7 @@ onUnmounted(() => {
                           GIFT
                         </span>
                       </div>
-                      <div>
+                      <div class="shrink-0">
                         <span class="text-2xl font-number text-[#B59A6D]">{{
                           item.finalPrice > 0
                             ? `NPR ${formatPrice(item.finalPrice)}`
@@ -425,6 +425,16 @@ onUnmounted(() => {
                         }}</span>
                       </div>
                     </div>
+
+                    <p
+                      v-if="item.isGift && item.recipient?.fullName"
+                      class="mb-2 text-xs text-muted-foreground break-words"
+                    >
+                      Gift for <span class="font-semibold text-foreground">{{ item.recipient.fullName }}</span>
+                      <template v-if="item.recipient.email">
+                        · {{ item.recipient.email }}
+                      </template>
+                    </p>
 
                     <div class="flex gap-1.5 mt-auto">
                       <div

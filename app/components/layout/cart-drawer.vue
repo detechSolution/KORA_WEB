@@ -122,7 +122,7 @@ function handleProceedToCheckout() {
         <!-- Cart Items -->
         <div
           v-for="item in cartItems"
-          :key="item.referenceId"
+          :key="item.cartId"
           class="flex gap-4 pb-6 border-b border-border"
         >
           <!-- Item Details -->
@@ -163,6 +163,16 @@ function handleProceedToCheckout() {
               <span v-if="item.finalPrice > 0" class="text-2xl font-number text-primary-900 shrink-0"><span class="text-[22px]">NPR</span> {{ formatPrice(item.finalPrice) }}</span>
               <span v-else class="font-serif text-2xl text-primary-900 shrink-0">Free</span>
             </div>
+
+            <p
+              v-if="item.isGift && item.recipient?.fullName"
+              class="mt-1 text-xs text-muted-foreground break-words"
+            >
+              Gift for <span class="font-semibold text-foreground">{{ item.recipient.fullName }}</span>
+              <template v-if="item.recipient.email">
+                · {{ item.recipient.email }}
+              </template>
+            </p>
 
             <div class="mt-2 flex gap-1.5 flex-wrap">
               <div
