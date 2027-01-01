@@ -205,7 +205,7 @@ function getEventsForCell(day: Date, timeKey: string) {
 function formatTime(value: string | Date) {
   const date = value instanceof Date ? value : new Date(value);
   return date.toLocaleTimeString("en-US", {
-    hour: "2-digit",
+    hour: "numeric",
     minute: "2-digit",
   });
 }

@@ -6,8 +6,9 @@ export function formatTime(time: string): string {
   date.setHours(Number(hours));
   date.setMinutes(Number(minutes));
 
-  return date.toLocaleTimeString([], {
-    hour: "2-digit",
+  // Always "5:00 PM", also on phones that are set to another language or country.
+  return date.toLocaleTimeString("en-US", {
+    hour: "numeric",
     minute: "2-digit",
     hour12: true,
   });
