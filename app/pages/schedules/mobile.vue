@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CalendarDate } from "@internationalized/date";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useNotification } from "~/composables/use-notification";
 import { usePagination } from "~/composables/use-pagination";
@@ -176,6 +176,19 @@ const filteredSessions = computed(() => {
   return sessions.value.filter(session => session.sessionDate === date);
 });
 
+// The sessions are below the calendar: slide down to them after a day with
+// sessions is pressed. On an empty day the calendar stays in view.
+const sessionSection = ref<HTMLElement | null>(null);
+async function showSessions() {
+  await nextTick();
+  if (filteredSessions.value.length === 0)
+    return;
+  sessionSection.value?.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    block: "start",
+  });
+}
+
 // const selectedDateCounts = computed(() => {
 //   return filteredSessions.value.reduce(
 //     (counts, session) => {
@@ -307,6 +320,7 @@ onMounted(async () => {
           cellTrigger:
             'w-full rounded-none flex flex-col h-8 w-8 p-1 sm:h-12 sm:w-12 sm:p-2 border border-border data-[outside-view]:invisible data-[selected=true]:bg-primary-700 ',
         }"
+        @update:model-value="showSessions"
       >
         <template #day="{ day }">
           <div class="flex flex-col items-center justify-center w-full h-full">
@@ -340,7 +354,10 @@ onMounted(async () => {
       </UCalendar>
     </div>
 
-    <div class="-mx-4 sm:-mx-6 px-4 sm:px-6 py-8 min-h-[50vh]">
+    <div
+      ref="sessionSection"
+      class="-mx-4 sm:-mx-6 px-4 sm:px-6 py-8 min-h-[50vh] scroll-mt-28 sm:scroll-mt-36"
+    >
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-foreground font-semibold text-sm">
           {{ selectedDateLabel }}
