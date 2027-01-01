@@ -83,7 +83,7 @@ const socials = [
             <img
               src="/logo/kora_white_logo.svg"
               alt="KORA Logo"
-              class="w-12 h-12 md:w-32 md:h-8 object-contain"
+              class="w-32 h-8 object-contain"
             >
           </NuxtLink>
           <p class="text-secondary-foreground text-sm leading-relaxed max-w-70">
