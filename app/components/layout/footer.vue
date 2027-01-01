@@ -156,7 +156,7 @@ const socials = [
         class="max-w-400 mx-auto px-4 md:px-8 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4"
       >
         <p class="text-white text-xs text-center sm:text-left">
-          Kora &copy; 2026 All Rights Reserved
+          Kora &copy; {{ new Date().getFullYear() }} All Rights Reserved
           <span class="mx-2 text-secondary-500" aria-hidden="true">·</span>
           <NuxtLink
             to="/business-information"
