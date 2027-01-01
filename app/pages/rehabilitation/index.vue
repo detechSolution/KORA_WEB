@@ -304,9 +304,6 @@ useSeoMeta({
           <p class="pt-4 text-sm font-light leading-relaxed text-secondary-700 dark:text-secondary-400">
             {{ service.description }}
           </p>
-          <p class="mt-4 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            Focus area &amp; description
-          </p>
         </article>
       </div>
 
