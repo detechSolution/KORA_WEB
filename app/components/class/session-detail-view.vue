@@ -252,9 +252,8 @@ async function handleAddToWaitlist() {
                 <p class="text-xs uppercase text-secondary-500 mb-2">
                   Session Time
                 </p>
-                <p class="text-[13px] sm:text-sm tracking-tight sm:tracking-normal text-foreground">
-                  <span class="whitespace-nowrap">{{ formatTime(session.startTime) }} -</span>
-                  <span class="whitespace-nowrap">{{ formatTime(session.endTime) }}</span>
+                <p class="text-[13px] sm:text-sm tracking-tight sm:tracking-normal whitespace-nowrap text-foreground">
+                  {{ `${formatTime(session.startTime)} - ${formatTime(session.endTime)}` }}
                 </p>
               </div>
               <div v-if="session.instructor" class="border border-border/60 bg-card/40 px-4 py-4">
@@ -337,7 +336,7 @@ async function handleAddToWaitlist() {
                 v-if="session.price > 0"
                 class="font-number text-3xl md:text-4xl text-foreground leading-none"
               >
-                <span class="md:text-[31px]">NPR</span> {{ session.price }}
+                <span class="md:text-[31px]">NPR</span> {{ formatPrice(session.price) }}
               </p>
               <p
                 v-else
