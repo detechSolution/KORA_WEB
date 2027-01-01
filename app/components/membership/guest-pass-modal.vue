@@ -298,17 +298,18 @@ async function createGuestPass() {
               </p>
               <UCalendar
                 v-model="state.date"
+                :fixed-weeks="false"
                 :is-date-unavailable="isDateUnavailable"
                 :ui="{
                   headCell: 'text-xs font-normal',
-                  gridBody: 'grid gap-2 sm:gap-4',
+                  gridBody: 'grid gap-2',
                   cellTrigger:
-                    'w-full rounded-none flex flex-col h-8 w-8 p-1 sm:h-10 sm:w-10 sm:p-2 border border-border',
+                    'w-full rounded-none flex flex-col h-8 w-8 p-1 sm:h-10 sm:w-10 sm:p-2 border border-border data-[outside-view]:invisible',
                 }"
               />
             </UFormField>
 
-            <div class="flex justify-between items-center mt-4">
+            <div class="flex justify-between items-center gap-3 sticky bottom-0 z-10 py-4 border-t border-border/40 bg-nirvana-mist dark:bg-secondary-900">
               <base-button
                 variant="outline"
                 class="uppercase text-[11px] tracking-widest font-bold px-8 h-11 rounded-none"
