@@ -229,7 +229,6 @@ async function createGuestPass() {
                   v-model="guest.guestName"
                   :name="`guests.${index}.guestName`"
                   label="FULL NAME *"
-                  placeholder="Enter guest's full name"
                   type="text"
                   class="bg-white dark:bg-transparent"
                 />
@@ -239,7 +238,7 @@ async function createGuestPass() {
                     v-model="guest.guestPhone"
                     :name="`guests.${index}.guestPhone`"
                     label="PHONE NUMBER"
-                    placeholder="Enter guest's phone number"
+                    placeholder="Optional"
                     type="text"
                     class="bg-white dark:bg-transparent"
                   />
@@ -248,7 +247,6 @@ async function createGuestPass() {
                     v-model="guest.guestEmail"
                     :name="`guests.${index}.guestEmail`"
                     label="EMAIL ADDRESS *"
-                    placeholder="Enter guest's email"
                     type="email"
                     class="bg-white dark:bg-transparent"
                   />

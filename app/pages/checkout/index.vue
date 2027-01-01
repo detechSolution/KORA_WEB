@@ -8,9 +8,8 @@ import { useAuthStore } from "~/stores/auth";
 import { useCartStore } from "~/stores/cart";
 import { useCheckoutStore } from "~/stores/checkout";
 import { usePaymentStore } from "~/stores/payment";
-import { getCartItemBadge } from "~/utils/cart";
+import { getCartItemBadge, getCartItemPlace } from "~/utils/cart";
 import { getApiErrorMessage } from "~/utils/error";
-import { formatSessionLocation } from "~/utils/session";
 
 definePageMeta({
   layout: "default",
@@ -272,16 +271,22 @@ async function handlePayNowClick() {
   }
 }
 
-function handleCybersourcePaid(checkoutCode: string, verification: unknown) {
+async function handleCybersourcePaid(checkoutCode: string, verification: unknown) {
   checkoutStore.recordVerifiedPayment(checkoutCode, verification, {
     amount: paymentStore.checkout?.amount,
     holdExpiresAt: paymentStore.checkout?.holdExpiresAt,
   });
-  isCybersourceModalOpen.value = false;
-  router.push({
-    path: "/checkout/success",
-    query: { checkout_code: checkoutCode },
-  });
+  // Keep the card window open until the success page is there. Otherwise the
+  // customer sees the checkout with the full cart again, right after paying.
+  try {
+    await router.push({
+      path: "/checkout/success",
+      query: { checkout_code: checkoutCode },
+    });
+  }
+  finally {
+    isCybersourceModalOpen.value = false;
+  }
 }
 
 function handleCybersourceDeclined() {
@@ -436,42 +441,40 @@ onUnmounted(() => {
                       </template>
                     </p>
 
-                    <div class="flex gap-1.5 mt-auto">
-                      <div
-                        v-if="item.bookingDate"
-                        class="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground"
-                      >
-                        <UIcon name="i-lucide-calendar" class="w-3 h-3" />
-                        <span>{{ formatDate(item.bookingDate) }}</span>
-                        <span
-                          v-if="item.itemType === 'membership' && item.validTo"
-                        >– {{ formatDate(item.validTo) }}</span>
+                    <div class="mt-auto flex items-center justify-between gap-3">
+                      <div class="flex flex-wrap gap-1.5">
+                        <div
+                          v-if="item.bookingDate"
+                          class="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground"
+                        >
+                          <UIcon name="i-lucide-calendar" class="w-3 h-3" />
+                          <span>{{ formatDate(item.bookingDate) }}</span>
+                          <span
+                            v-if="item.itemType === 'membership' && item.validTo"
+                          >– {{ formatDate(item.validTo) }}</span>
+                        </div>
+                        <div
+                          v-if="item.bookingTime"
+                          class="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground"
+                        >
+                          <UIcon name="i-lucide-clock" class="w-3 h-3" />
+                          <span>{{ formatTime(item.bookingTime) }}</span>
+                        </div>
+                        <div
+                          v-if="getCartItemPlace(item)"
+                          class="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground"
+                        >
+                          <UIcon name="i-lucide-map-pin" class="w-3 h-3" />
+                          <span>{{ getCartItemPlace(item) }}</span>
+                        </div>
                       </div>
-                      <div
-                        v-if="item.bookingTime"
-                        class="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground"
-                      >
-                        <UIcon name="i-lucide-clock" class="w-3 h-3" />
-                        <span>{{ formatTime(item.bookingTime) }}</span>
-                      </div>
-                      <div
-                        v-if="item.location"
-                        class="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground"
-                      >
-                        <UIcon name="i-lucide-map-pin" class="w-3 h-3" />
-                        <span>{{ formatSessionLocation(item.location, item.venueType) }}</span>
-                      </div>
-                    </div>
-
-                    <div class="flex justify-end mt-2">
                       <button
-                        class="text-destructive/80 hover:text-destructive transition-colors hover:cursor-pointer"
+                        type="button"
+                        class="-my-2 -mr-2.5 flex size-9 shrink-0 items-center justify-center rounded-sm text-destructive transition-colors hover:cursor-pointer hover:bg-destructive/10"
+                        aria-label="Remove item"
                         @click="openRemoveModal(item.cartId)"
                       >
-                        <UIcon
-                          name="i-lucide-trash-2"
-                          class="w-3 h-3 text-red-800 hover:text-red-700"
-                        />
+                        <UIcon name="i-lucide-trash-2" class="size-4" />
                       </button>
                     </div>
                   </div>
