@@ -8,9 +8,8 @@ import { useAuthStore } from "~/stores/auth";
 import { useCartStore } from "~/stores/cart";
 import { useCheckoutStore } from "~/stores/checkout";
 import { usePaymentStore } from "~/stores/payment";
-import { getCartItemBadge } from "~/utils/cart";
+import { getCartItemBadge, getCartItemPlace } from "~/utils/cart";
 import { getApiErrorMessage } from "~/utils/error";
-import { formatSessionLocation } from "~/utils/session";
 
 definePageMeta({
   layout: "default",
@@ -462,11 +461,11 @@ onUnmounted(() => {
                           <span>{{ formatTime(item.bookingTime) }}</span>
                         </div>
                         <div
-                          v-if="item.location"
+                          v-if="getCartItemPlace(item)"
                           class="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground"
                         >
                           <UIcon name="i-lucide-map-pin" class="w-3 h-3" />
-                          <span>{{ formatSessionLocation(item.location, item.venueType) }}</span>
+                          <span>{{ getCartItemPlace(item) }}</span>
                         </div>
                       </div>
                       <button

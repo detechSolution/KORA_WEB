@@ -1,3 +1,5 @@
+import { formatSessionLocation } from "~/utils/session";
+
 type CartItemBadge = {
   label: string;
   className: string;
@@ -44,4 +46,22 @@ export function getCartItemBadge(item: {
     label: rawType,
     className: "bg-stone-800 text-white",
   };
+}
+
+/**
+ * The place shown for a cart or checkout item. Spa items show the chosen room.
+ */
+export function getCartItemPlace(item: {
+  type?: string | null;
+  itemType?: string | null;
+  location?: string | null;
+  venueType?: string | null;
+  roomPreference?: string | null;
+}): string {
+  const type = String(item.type || item.itemType || "").toLowerCase();
+  // Spa gifts have no room choice, the server always books a private room.
+  if (type === "spa")
+    return item.roomPreference === "shared" ? "KORA · Shared room" : "KORA · Private room";
+
+  return item.location ? formatSessionLocation(item.location, item.venueType) : "";
 }
