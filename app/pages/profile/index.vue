@@ -966,7 +966,7 @@ onMounted(async () => {
                   >
                     BILLING
                   </div>
-                  <div class="text-xl text-foreground font-serif">
+                  <div class="text-xl text-foreground font-number">
                     {{ user.membership.billing }}
                   </div>
                 </div>

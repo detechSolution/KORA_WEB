@@ -8,7 +8,7 @@ import useScreen from "~/composables/use-screen.js";
 import { useSessionStore } from "~/stores/session";
 import { getNepalDateString } from "~/utils/common";
 import { getApiErrorMessage } from "~/utils/error";
-import { formatDate, normalizeDateTime } from "~/utils/format";
+import { formatDate, formatPrice, normalizeDateTime } from "~/utils/format";
 import { formatSessionLocation, getQueryDate, getSessionPath } from "~/utils/session";
 import MobileSchedule from "./mobile.vue";
 
@@ -62,7 +62,7 @@ const sessions = computed(() => {
     spotsLeft: session.remainingSpots,
     spotsFilled: session.capacity - session.remainingSpots,
     capacity: session.capacity,
-    price: `NPR ${session.price}`,
+    price: `NPR ${formatPrice(session.price)}`,
   }));
 });
 
@@ -467,18 +467,18 @@ onMounted(() => {
                               :color="getProgressColor(event.type)"
                             />
                             <div
-                              class="flex items-center justify-between dark:border-stone-800/60 text-[10px]"
+                              class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 dark:border-stone-800/60 text-[10px]"
                             >
                               <div
-                                class="flex items-center gap-1.5 text-secondary-500 dark:text-secondary-200"
+                                class="flex items-center gap-1 whitespace-nowrap tracking-tight text-secondary-500 dark:text-secondary-200"
                               >
                                 <UIcon
                                   name="i-lucide-users"
-                                  class="w-3.5 h-3.5"
+                                  class="w-3 h-3 shrink-0"
                                 />
                                 {{ event.spotsLeft }} spot{{ event.spotsLeft !== 1 ? 's' : '' }} left
                               </div>
-                              <div class="text-foreground font-serif text-xs">
+                              <div class="ml-auto shrink-0 whitespace-nowrap text-foreground font-number font-semibold text-[11px]">
                                 {{ event.price }}
                               </div>
                             </div>

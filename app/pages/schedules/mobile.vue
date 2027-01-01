@@ -7,7 +7,7 @@ import { usePagination } from "~/composables/use-pagination";
 import { useSessionStore } from "~/stores/session";
 import { getNepalDateString } from "~/utils/common";
 import { getApiErrorMessage } from "~/utils/error";
-import { formatDate } from "~/utils/format";
+import { formatDate, formatPrice } from "~/utils/format";
 import { formatSessionLocation, getQueryDate, getSessionPath } from "~/utils/session";
 
 type SessionType = "event" | "class" | "workshop";
@@ -407,10 +407,10 @@ onMounted(async () => {
           </h3>
 
           <div
-            class="flex flex-col gap-2 text-[11px] text-secondary-500 mb-4 font-medium"
+            class="flex flex-col gap-2 text-xs text-foreground/80 mb-4 font-medium"
           >
             <div class="flex items-center gap-2">
-              <UIcon name="i-lucide-clock" class="w-3.5 h-3.5 opacity-50" />
+              <UIcon name="i-lucide-clock" class="w-3.5 h-3.5 opacity-70" />
 
               <span>
                 {{ formatTimeString(session.startTime) }}
@@ -420,7 +420,7 @@ onMounted(async () => {
             </div>
 
             <div class="flex items-center gap-2">
-              <UIcon name="i-lucide-map-pin" class="w-3.5 h-3.5 opacity-50" />
+              <UIcon name="i-lucide-map-pin" class="w-3.5 h-3.5 opacity-70" />
 
               <span>
                 {{ getSessionLocation(session) }}
@@ -436,17 +436,17 @@ onMounted(async () => {
           />
 
           <div
-            class="flex justify-between items-center text-[10px] text-secondary-500 dark:text-secondary-200 font-medium"
+            class="flex justify-between items-center text-xs text-foreground/80 font-medium"
           >
             <div class="flex items-center gap-2">
-              <UIcon name="i-lucide-users" class="w-3.5 h-3.5 opacity-50" />
+              <UIcon name="i-lucide-users" class="w-3.5 h-3.5 opacity-70" />
 
               <span> {{ session.remainingSpots }} spot{{ session.remainingSpots !== 1 ? 's' : '' }} left </span>
             </div>
 
-            <span class="text-foreground font-serif text-xs">
+            <span class="text-foreground font-number font-semibold text-sm">
               {{ session.currency || "NPR" }}
-              {{ session.price }}
+              {{ formatPrice(session.price) }}
             </span>
           </div>
         </div>
