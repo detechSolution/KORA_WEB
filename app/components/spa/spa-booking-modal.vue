@@ -577,7 +577,7 @@ watch(
                           class="text-2xl font-sans text-foreground mt-3"
                           :class="state.selectedSpa?.id === duration.id && 'text-white'"
                         >
-                          <span>NPR </span>{{ duration.price }}
+                          <span>NPR </span>{{ formatPrice(duration.price) }}
                         </p>
                       </div>
                     </div>
