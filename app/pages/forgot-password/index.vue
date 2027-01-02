@@ -58,7 +58,7 @@ async function handleSubmitEmail(): Promise<void> {
     emailApiError.value = null;
     await authStore.forgotPassword({ email: emailFormState.email });
     submittedEmail.value = emailFormState.email;
-    showSuccess({ message: "OTP sent successfully. Please check your email." });
+    showSuccess({ message: "Code sent. Please check your email." });
     step.value = "otp";
     startTimer();
   }
@@ -114,7 +114,7 @@ const otpApiError = ref<string | null>(null);
 
 const otpSchema = z
   .object({
-    code: z.string().min(1, "OTP code is required"),
+    code: z.string().min(1, "Please enter the code"),
   })
   .superRefine((_, ctx) => {
     if (otpApiError.value) {
@@ -280,7 +280,7 @@ async function handleResetPassword(): Promise<void> {
               Enter Your Email Address
             </h1>
             <p class="text-xs text-secondary-400 mb-6">
-              Enter your email to receive a OTP code
+              Enter your email to receive a code
             </p>
 
             <UForm
@@ -316,7 +316,7 @@ async function handleResetPassword(): Promise<void> {
           <template v-else-if="step === 'otp'">
             <div class="flex flex-col">
               <h1 class="font-serif text-3xl md:text-4xl mb-3 text-white">
-                Check your email
+                Check Your Email
               </h1>
               <p class="text-sm text-secondary-400 mb-8 max-w-sm">
                 We've sent a 6-character code to your email<br>
@@ -342,8 +342,8 @@ async function handleResetPassword(): Promise<void> {
                   :length="6"
                   size="lg"
                   :ui="{
-                    root: 'flex items-center justify-center gap-4',
-                    base: `bg-white dark:bg-transparent text-xl ring-secondary-50 dark:ring-secondary-700 focus:ring-1 focus:outline-none placeholder:text-secondary-300 rounded-xs h-12 w-12 text-center`,
+                    root: 'flex items-center justify-center gap-2 sm:gap-4',
+                    base: `bg-white dark:bg-transparent text-xl ring-secondary-50 dark:ring-secondary-700 focus:ring-1 focus:outline-none placeholder:text-secondary-300 rounded-xs h-12 w-10 sm:w-12 text-center`,
                   }"
                   @input="handleOtpInput"
                 />
@@ -354,7 +354,7 @@ async function handleResetPassword(): Promise<void> {
                 :loading="loading"
                 @click="handleVerifyOtp"
               >
-                Verify OTP
+                Verify Code
               </base-button>
 
               <div

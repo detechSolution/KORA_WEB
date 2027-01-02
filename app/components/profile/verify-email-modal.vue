@@ -171,8 +171,8 @@ async function handleResend(): Promise<void> {
             :length="6"
             size="lg"
             :ui="{
-              root: 'flex items-center justify-center gap-3',
-              base: `bg-white dark:bg-transparent text-xl ring-secondary-50 dark:ring-secondary-700 focus:ring-1 focus:outline-none placeholder:text-secondary-300 rounded-xs h-12 w-12 text-center`,
+              root: 'flex items-center justify-center gap-2 sm:gap-3',
+              base: `bg-white dark:bg-transparent text-xl ring-secondary-50 dark:ring-secondary-700 focus:ring-1 focus:outline-none placeholder:text-secondary-300 rounded-xs h-12 w-10 sm:w-12 text-center`,
             }"
             @input="handleInput"
           />

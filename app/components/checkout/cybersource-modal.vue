@@ -509,9 +509,8 @@ onBeforeUnmount(() => {
 
             <div class="flex items-center gap-3">
               <!-- Accepted Card Schemes -->
-              <div class="hidden sm:flex items-center gap-1.5">
-                <span class="rounded-sm bg-[#1a1f71] px-1.5 py-0.5 text-[8px] font-bold text-white uppercase">VISA</span>
-                <span class="rounded-sm bg-[#eb001b] px-1.5 py-0.5 text-[8px] font-bold text-white uppercase">MC</span>
+              <div class="hidden sm:block">
+                <checkout-card-logos size="sm" />
               </div>
 
               <!-- Close button -->

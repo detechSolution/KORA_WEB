@@ -94,6 +94,15 @@ const subtotal = computed(() => {
 });
 
 const step = ref(1);
+
+// "Proceed to Checkout" in the cart while this page is already open:
+// back to the list, with everything ticked.
+watch(() => cartStore.checkoutOpenCount, () => {
+  step.value = 1;
+  selectedItemIds.value = getDefaultSelection();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
 // const inputPromoCode = ref("");
 // Fonepay is preselected, as before.
 const paymentMethod = ref<PaymentProvider | null>("fonepay");
@@ -578,17 +587,9 @@ onUnmounted(() => {
                       />
                     </span>
 
-                    <!-- Card icon + scheme badges -->
-                    <div class="flex items-center gap-2.5">
-                      <UIcon
-                        name="i-lucide-credit-card"
-                        class="size-7 text-foreground/80"
-                      />
-                      <span class="inline-flex items-center gap-1">
-                        <span class="rounded-sm bg-[#1a1f71] px-1.5 py-0.5 text-[9px] font-bold tracking-widest text-white uppercase">VISA</span>
-                        <span class="rounded-sm bg-[#eb001b] px-1.5 py-0.5 text-[9px] font-bold tracking-widest text-white uppercase">MC</span>
-                        <span class="rounded-sm bg-[#2e77bc] px-1.5 py-0.5 text-[9px] font-bold tracking-widest text-white uppercase">AMEX</span>
-                      </span>
+                    <!-- Logos -->
+                    <div class="h-8 flex items-center">
+                      <checkout-card-logos />
                     </div>
 
                     <!-- Description -->
@@ -597,7 +598,7 @@ onUnmounted(() => {
                         Credit / Debit Card
                       </p>
                       <p class="mt-0.5 text-xs text-muted-foreground leading-relaxed">
-                        International &amp; local cards via CyberSource
+                        Visa and Mastercard
                       </p>
                     </div>
                   </button>

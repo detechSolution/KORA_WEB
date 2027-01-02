@@ -41,7 +41,7 @@ const totalTickets = computed(() =>
 const isMultiTicket = computed(() => totalTickets.value > 1);
 
 const modalTitle = computed(() =>
-  isMultiTicket.value ? "Cancel tickets" : "Cancel this booking?",
+  isMultiTicket.value ? "Cancel Tickets" : "Cancel This Booking?",
 );
 
 const bookingContextLine = computed(() => {
@@ -215,8 +215,9 @@ function handleConfirm() {
         cancel this booking?
       </p>
 
-      <!-- Price & Cancellation Policy Summary -->
+      <!-- Price & Cancellation Policy Summary. A free booking has no refund. -->
       <div
+        v-if="selectedPaidAmount > 0"
         class="bg-[#EAE6DE]/70 dark:bg-white/5 border border-border/60 rounded-xs p-4 space-y-1.5"
       >
         <div class="flex items-center justify-between gap-4 text-sm">
