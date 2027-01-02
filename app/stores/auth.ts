@@ -127,6 +127,9 @@ export const useAuthStore = defineStore("auth", () => {
   const emailVerificationRequired = ref(false);
   const isCheckingAuth = ref(false);
   const lastAuthCheck = ref<number>(0); // Track last check time
+  const hasCheckedAuth = ref(false); // First check of this visit is done
+  let latestCheckId = 0;
+  let checkInFlight: Promise<void> | null = null;
 
   const user = ref<{
     id: number | null;
@@ -261,6 +264,8 @@ export const useAuthStore = defineStore("auth", () => {
       console.error(error, "Logout Error");
     }
     finally {
+      // A check that is still running belongs to the login that just ended.
+      latestCheckId++;
       clearData();
       lastAuthCheck.value = 0;
       isCheckingAuth.value = false;
@@ -295,11 +300,13 @@ export const useAuthStore = defineStore("auth", () => {
 
     // If no tokens, clear auth immediately
     if (!storage.hasRefreshToken()) {
+      hasCheckedAuth.value = true;
       clearAuthData();
       clearCartItems();
       return;
     }
 
+    const checkId = ++latestCheckId;
     isCheckingAuth.value = true;
     try {
       const response = (await http.get(API_ENDPOINTS.AUTH.ME)) as {
@@ -307,6 +314,9 @@ export const useAuthStore = defineStore("auth", () => {
         code?: string;
         data?: { user?: Record<string, unknown>; permissions?: string[] };
       };
+      // A newer check or a logout came in between: this answer is out of date.
+      if (checkId !== latestCheckId)
+        return;
       const payload = response;
       if (payload) {
         const u = payload as Record<string, unknown>;
@@ -349,11 +359,12 @@ export const useAuthStore = defineStore("auth", () => {
       console.error(error, "Check Auth Error");
       // A failed request does not prove the session ended. Keep cached auth
       // and cart data so a later page visit can retry after network recovery.
-      if (isApiError(error) && error.status === 401) {
+      if (checkId === latestCheckId && isApiError(error) && error.status === 401) {
         await logout();
       }
     }
     finally {
+      hasCheckedAuth.value = true;
       isCheckingAuth.value = false;
     }
   };
@@ -383,8 +394,11 @@ export const useAuthStore = defineStore("auth", () => {
       return;
     }
 
-    // Otherwise use cached check
-    await checkAuth(false);
+    // Otherwise use cached check. Pages opened while it runs share one request.
+    checkInFlight ??= checkAuth(false).finally(() => {
+      checkInFlight = null;
+    });
+    await checkInFlight;
   };
 
   const login = async (payload: {
@@ -629,6 +643,7 @@ export const useAuthStore = defineStore("auth", () => {
   return {
     isAuthenticated,
     isCheckingAuth,
+    hasCheckedAuth,
     unAuthorizedError,
     emailVerificationRequired,
     user,

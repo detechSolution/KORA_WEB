@@ -4,8 +4,13 @@ export default defineNuxtRouteMiddleware(async (to, _from) => {
   const authStore = useAuthStore();
 
   try {
-    // Only check auth if needed (cached check)
-    await authStore.checkAuthIfNeeded();
+    // Only check auth if needed (cached check). Open pages don't wait for it:
+    // with a slow server, a press in the menu would seem to do nothing. The
+    // first page of a visit and pages with an auth rule do wait.
+    const mustWait = !authStore.hasCheckedAuth || to.meta.auth !== undefined;
+    const check = authStore.checkAuthIfNeeded();
+    if (mustWait)
+      await check;
 
     // If route requires auth (protected)
     if (to.meta.auth === true) {
