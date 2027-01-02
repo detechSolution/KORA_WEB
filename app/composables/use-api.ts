@@ -31,11 +31,13 @@ type ApiRequestOptions = RequestInit & {
   timeoutMs?: number;
 };
 
+// Shared by all clients (every store makes its own). The server accepts a
+// refresh token only once, so two renewals at the same time would end the login.
+let refreshInFlight: Promise<boolean> | null = null;
+
 function createHttpClient(config: HttpClientConfig) {
   const { baseURL, storage } = config;
   const timeout = config.timeout ?? 100000;
-  let refreshInFlight: Promise<boolean> | null = null;
-
   async function refreshAccessToken(): Promise<boolean> {
     const refreshToken = storage.getRefreshToken();
     if (!refreshToken)
@@ -73,6 +75,10 @@ function createHttpClient(config: HttpClientConfig) {
           const payload = result?.data ?? result;
           if (!payload?.accessToken)
             throw new Error("Refresh response did not include an access token");
+
+          // Signed out (or in again) while waiting: don't bring the old login back.
+          if (storage.getRefreshToken() !== refreshToken)
+            throw new Error("Login changed during the renewal");
 
           const rememberMe = storage.isRemembered();
           storage.setAccessToken(

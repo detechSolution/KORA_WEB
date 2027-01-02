@@ -45,7 +45,6 @@ let expiryTimeout: ReturnType<typeof setTimeout> | undefined;
 
 const checkoutCode = computed(() => props.checkout?.checkoutCode ?? "");
 const payment = computed(() => props.checkout?.payment);
-const shortRef = computed(() => checkoutCode.value.slice(-8).toUpperCase());
 const expiresAt = computed(() => {
   const value = props.checkout?.holdExpiresAt;
   if (!value)
@@ -302,7 +301,7 @@ async function pollUntilSettled(runId: number) {
 
   // If still unsettled after ~120s
   if (runId === activeRun && state.value === "pending") {
-    message.value = `Payment verification is taking longer than usual. Please do not close this window or contact KORA reception with Reference: ${shortRef.value}.`;
+    message.value = `Payment verification is taking longer than usual. Please do not close this window or contact KORA reception with Reference: ${checkoutCode.value}.`;
   }
 }
 
@@ -537,7 +536,7 @@ onBeforeUnmount(() => {
             class="shrink-0 flex items-center justify-between border-b border-border/40 bg-muted/10 px-5 py-2.5 sm:px-6 text-xs text-muted-foreground"
           >
             <span>
-              Order Ref: <span class="font-mono font-semibold text-foreground">{{ shortRef }}</span>
+              Order Ref: <span class="font-mono font-semibold text-foreground">{{ checkoutCode }}</span>
             </span>
             <span class="font-number text-sm font-bold text-primary-700">
               {{ formattedAmount }}
@@ -684,7 +683,7 @@ onBeforeUnmount(() => {
                     {{ message }}
                   </p>
                   <p class="mt-2 font-mono text-xs font-semibold text-foreground">
-                    Reference: {{ shortRef }}
+                    Reference: {{ checkoutCode }}
                   </p>
                 </div>
               </div>
