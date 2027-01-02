@@ -242,10 +242,10 @@ function handleConfirm() {
       </div>
 
       <!-- Actions -->
-      <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-1">
+      <div class="flex flex-col-reverse sm:flex-row gap-3 pt-1">
         <base-button
           variant="outline"
-          class="w-full sm:w-auto px-5"
+          class="w-full sm:flex-1 px-5"
           :disabled="loading"
           @click="emit('close')"
         >
@@ -256,7 +256,7 @@ function handleConfirm() {
           variant="solid"
           :loading="loading"
           :disabled="loading"
-          class="w-full sm:w-auto px-5"
+          class="w-full sm:flex-1 px-5"
           @click="handleConfirm"
         >
           {{ confirmButtonLabel }}
