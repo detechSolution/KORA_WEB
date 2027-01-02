@@ -414,6 +414,9 @@ function goBackToRegister(): void {
               leading-icon="i-lucide-lock"
               @input="clearApiError"
             />
+            <p class="text-[11px] text-secondary-400">
+              Use at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character.
+            </p>
 
             <base-button
               class="w-full"
