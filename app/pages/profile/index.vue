@@ -94,6 +94,7 @@ const schema = z
       .string()
       .min(8, "New password must be at least 8 characters")
       .regex(/[A-Z]/, "New password must contain at least one uppercase letter")
+      .regex(/[a-z]/, "New password must contain at least one lowercase letter")
       .regex(/\d/, "New password must contain at least one number")
       .regex(
         /[!@#$%^&*(),.?":{}|<>_\-\\[\]/+=~`';]/,
@@ -1042,7 +1043,7 @@ onMounted(async () => {
                   </h3>
                 </div>
 
-                <div class="border-b border-border">
+                <div class="mb-8 border-b border-border">
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                     <base-input
                       v-model="profileForm.fullName"
@@ -1063,7 +1064,7 @@ onMounted(async () => {
                     <div>
                       <div class="flex items-center justify-between mb-1.5">
                         <label
-                          class="text-[11px] font-bold tracking-widest text-[#B59A6D] uppercase"
+                          class="text-sm font-medium text-secondary-400"
                         >
                           EMAIL ADDRESS
                         </label>
@@ -1405,6 +1406,7 @@ onMounted(async () => {
               >
                 <li>At least 8 characters long</li>
                 <li>At least one uppercase (capital) letter</li>
+                <li>At least one lowercase (small) letter</li>
                 <li>At least one number</li>
                 <li>At least one special symbol</li>
               </ul>

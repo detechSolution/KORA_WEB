@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, reactive, ref } from "vue";
+import { onUnmounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import z from "zod";
 import { useNotification } from "~/composables/use-notification";
@@ -23,6 +23,10 @@ const { error: showError, success: showSuccess } = useNotification();
 
 type Step = "login" | "verify" | "password-change";
 const step = ref<Step>("login");
+
+// Every step starts at the top of the page. On phones the keyboard has pushed
+// the page up while typing, and the logo would stay cut off.
+watch(step, () => window.scrollTo(0, 0), { flush: "post" });
 const submittedEmail = ref("");
 const passwordSetupToken = ref("");
 
@@ -89,6 +93,7 @@ const passwordSetupSchema = z
       .string()
       .min(8, "Password must be at least 8 characters")
       .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+      .regex(/[a-z]/, "Password must contain at least one lowercase letter")
       .regex(/\d/, "Password must contain at least one number")
       .regex(
         /[!@#$%^&*(),.?":{}|<>_\-\\[\]/+=~`';]/,
@@ -339,7 +344,7 @@ function goBackToLogin(): void {
       <!-- Form Container -->
       <div class="w-full max-w-md mx-auto relative z-10">
         <!-- Logo -->
-        <div class="mb-26 relative z-10">
+        <div class="mb-16 lg:mb-26 relative z-10">
           <NuxtLink
             to="/"
             class="flex items-center gap-3"
@@ -488,7 +493,7 @@ function goBackToLogin(): void {
               class="bg-transparent"
             />
             <p class="text-[11px] text-secondary-400">
-              Use at least 8 characters, including an uppercase letter, a number, and a special character.
+              Use at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character.
             </p>
             <base-button
               class="w-full"

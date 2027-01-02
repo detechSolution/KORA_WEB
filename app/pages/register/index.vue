@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, reactive, ref } from "vue";
+import { onUnmounted, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import z from "zod";
 import { useNotification } from "~/composables/use-notification";
@@ -23,6 +23,10 @@ const { error: showError, success: showSuccess } = useNotification();
 // ── Step management ───────────────────────────────────────────────────────────
 type Step = "register" | "verify";
 const step = ref<Step>("register");
+
+// Every step starts at the top of the page. On phones the keyboard has pushed
+// the page up while typing, and the logo would stay cut off.
+watch(step, () => window.scrollTo(0, 0), { flush: "post" });
 const submittedEmail = ref("");
 
 // ── Resend timer ──────────────────────────────────────────────────────────────
@@ -82,6 +86,7 @@ const schema = z
       .string()
       .min(8, "New password must be at least 8 characters")
       .regex(/[A-Z]/, "New password must contain at least one uppercase letter")
+      .regex(/[a-z]/, "New password must contain at least one lowercase letter")
       .regex(/\d/, "New password must contain at least one number")
       .regex(
         /[!@#$%^&*(),.?":{}|<>_\-\\[\]/+=~`';]/,
@@ -323,7 +328,7 @@ function goBackToRegister(): void {
       </div>
 
       <!-- Form Container -->
-      <div class="w-full max-w-md mx-auto my-auto relative z-10">
+      <div class="w-full max-w-md mx-auto lg:my-auto relative z-10">
         <!-- Logo -->
         <div class="mb-16 relative z-10">
           <NuxtLink
@@ -409,6 +414,9 @@ function goBackToRegister(): void {
               leading-icon="i-lucide-lock"
               @input="clearApiError"
             />
+            <p class="text-[11px] text-secondary-400">
+              Use at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character.
+            </p>
 
             <base-button
               class="w-full"

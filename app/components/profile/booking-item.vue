@@ -277,7 +277,7 @@ async function handleCancelRequest(payload: RequestCancellationPayload) {
           v-if="isCancellableType"
           variant="outline"
           :disabled="!canRequestCancellation"
-          class="h-8 sm:h-9 px-4 text-xs font-medium bg-transparent text-red-700 dark:text-red-500 border-red-700 dark:border-red-700 ring-none dark:hover:text-red-400 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-transparent whitespace-nowrap"
+          class="h-8 sm:h-9 px-4 text-xs font-medium bg-transparent text-red-700 dark:text-red-500 border-red-700 dark:border-red-700 ring-none dark:hover:text-red-400 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:text-stone-500 disabled:border-stone-500 dark:disabled:text-stone-400 dark:disabled:border-stone-400 dark:disabled:hover:text-stone-400 whitespace-nowrap"
           @click="isCancelRequestModalOpen = true"
         >
           {{ cancelButtonLabel }}

@@ -13,6 +13,9 @@ export const useCartStore = defineStore("cart", () => {
   const isPromoValid = ref<boolean>(false);
   // Items that checkout ticks by default. Empty = tick everything.
   const checkoutItemIds = ref<string[]>([]);
+  // Goes up by one each time checkout is opened from the cart, so the checkout
+  // page starts again at the first step when it is already open.
+  const checkoutOpenCount = ref(0);
   // const cartCount = computed(() =>
   //   cartItems.value.reduce((total, item) => {
   //     const visitorsCount = item.visitors?.length > 0 ? item.visitors.length : 1;
@@ -51,6 +54,11 @@ export const useCartStore = defineStore("cart", () => {
   const setCheckoutItemIds = (ids: string[]) => {
     checkoutItemIds.value = ids;
     sessionStorage.setItem("checkoutItemIds", JSON.stringify(ids));
+  };
+
+  const openCheckoutFromCart = () => {
+    setCheckoutItemIds([]);
+    checkoutOpenCount.value++;
   };
 
   const addToCart = (item: any): string => {
@@ -117,6 +125,8 @@ export const useCartStore = defineStore("cart", () => {
     promoError,
     checkoutItemIds,
     setCheckoutItemIds,
+    checkoutOpenCount,
+    openCheckoutFromCart,
     addToCart,
     removeItem,
     applyPromoCode,

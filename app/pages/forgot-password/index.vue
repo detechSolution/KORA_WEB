@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, reactive, ref } from "vue";
+import { onUnmounted, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import z from "zod";
 import { useNotification } from "~/composables/use-notification";
@@ -23,6 +23,10 @@ const { error: showError, success: showSuccess } = useNotification();
 type Step = "email" | "otp" | "reset";
 
 const step = ref<Step>("email");
+
+// Every step starts at the top of the page. On phones the keyboard has pushed
+// the page up while typing, and the logo would stay cut off.
+watch(step, () => window.scrollTo(0, 0), { flush: "post" });
 const loading = ref(false);
 const submittedEmail = ref("");
 const submittedCode = ref("");
@@ -58,7 +62,7 @@ async function handleSubmitEmail(): Promise<void> {
     emailApiError.value = null;
     await authStore.forgotPassword({ email: emailFormState.email });
     submittedEmail.value = emailFormState.email;
-    showSuccess({ message: "OTP sent successfully. Please check your email." });
+    showSuccess({ message: "Code sent. Please check your email." });
     step.value = "otp";
     startTimer();
   }
@@ -114,7 +118,7 @@ const otpApiError = ref<string | null>(null);
 
 const otpSchema = z
   .object({
-    code: z.string().min(1, "OTP code is required"),
+    code: z.string().min(1, "Please enter the code"),
   })
   .superRefine((_, ctx) => {
     if (otpApiError.value) {
@@ -178,6 +182,7 @@ const resetSchema = z
       .string()
       .min(8, "New password must be at least 8 characters")
       .regex(/[A-Z]/, "New password must contain at least one uppercase letter")
+      .regex(/[a-z]/, "New password must contain at least one lowercase letter")
       .regex(/\d/, "New password must contain at least one number")
       .regex(
         /[!@#$%^&*(),.?":{}|<>_\-\\[\]/+=~`';]/,
@@ -260,7 +265,7 @@ async function handleResetPassword(): Promise<void> {
       </div>
 
       <!-- Logo -->
-      <div class="relative z-10 mb-0">
+      <div class="relative z-10 mb-16 lg:mb-0">
         <NuxtLink to="/" class="flex items-center gap-3">
           <img
             :src="IMAGES.WHITE_LOGO"
@@ -272,7 +277,7 @@ async function handleResetPassword(): Promise<void> {
       </div>
 
       <!-- Form Container -->
-      <div class="flex-1 flex items-center relative z-10">
+      <div class="flex-1 flex items-start lg:items-center relative z-10">
         <div class="w-full max-w-md mx-auto">
           <!-- Step 1: Enter Email -->
           <template v-if="step === 'email'">
@@ -280,7 +285,7 @@ async function handleResetPassword(): Promise<void> {
               Enter Your Email Address
             </h1>
             <p class="text-xs text-secondary-400 mb-6">
-              Enter your email to receive a OTP code
+              Enter your email to receive a code
             </p>
 
             <UForm
@@ -316,7 +321,7 @@ async function handleResetPassword(): Promise<void> {
           <template v-else-if="step === 'otp'">
             <div class="flex flex-col">
               <h1 class="font-serif text-3xl md:text-4xl mb-3 text-white">
-                Check your email
+                Check Your Email
               </h1>
               <p class="text-sm text-secondary-400 mb-8 max-w-sm">
                 We've sent a 6-character code to your email<br>
@@ -342,8 +347,8 @@ async function handleResetPassword(): Promise<void> {
                   :length="6"
                   size="lg"
                   :ui="{
-                    root: 'flex items-center justify-center gap-4',
-                    base: `bg-white dark:bg-transparent text-xl ring-secondary-50 dark:ring-secondary-700 focus:ring-1 focus:outline-none placeholder:text-secondary-300 rounded-xs h-12 w-12 text-center`,
+                    root: 'flex items-center justify-center gap-2 sm:gap-4',
+                    base: `bg-white dark:bg-transparent text-xl ring-secondary-50 dark:ring-secondary-700 focus:ring-1 focus:outline-none placeholder:text-secondary-300 rounded-xs h-12 w-10 sm:w-12 text-center`,
                   }"
                   @input="handleOtpInput"
                 />
@@ -354,7 +359,7 @@ async function handleResetPassword(): Promise<void> {
                 :loading="loading"
                 @click="handleVerifyOtp"
               >
-                Verify OTP
+                Verify Code
               </base-button>
 
               <div
@@ -420,6 +425,9 @@ async function handleResetPassword(): Promise<void> {
                 leading-icon="i-lucide-lock"
                 class="bg-transparent"
               />
+              <p class="text-[11px] text-secondary-400">
+                Use at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character.
+              </p>
 
               <base-button
                 class="w-full"

@@ -49,7 +49,7 @@ function handleRemoveItem() {
 }
 
 function handleProceedToCheckout() {
-  cartStore.setCheckoutItemIds([]);
+  cartStore.openCheckoutFromCart();
   router.push("/checkout");
   close();
 }
