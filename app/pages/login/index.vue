@@ -93,6 +93,7 @@ const passwordSetupSchema = z
       .string()
       .min(8, "Password must be at least 8 characters")
       .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+      .regex(/[a-z]/, "Password must contain at least one lowercase letter")
       .regex(/\d/, "Password must contain at least one number")
       .regex(
         /[!@#$%^&*(),.?":{}|<>_\-\\[\]/+=~`';]/,
@@ -492,7 +493,7 @@ function goBackToLogin(): void {
               class="bg-transparent"
             />
             <p class="text-[11px] text-secondary-400">
-              Use at least 8 characters, including an uppercase letter, a number, and a special character.
+              Use at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character.
             </p>
             <base-button
               class="w-full"

@@ -182,6 +182,7 @@ const resetSchema = z
       .string()
       .min(8, "New password must be at least 8 characters")
       .regex(/[A-Z]/, "New password must contain at least one uppercase letter")
+      .regex(/[a-z]/, "New password must contain at least one lowercase letter")
       .regex(/\d/, "New password must contain at least one number")
       .regex(
         /[!@#$%^&*(),.?":{}|<>_\-\\[\]/+=~`';]/,

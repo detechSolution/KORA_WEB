@@ -94,6 +94,7 @@ const schema = z
       .string()
       .min(8, "New password must be at least 8 characters")
       .regex(/[A-Z]/, "New password must contain at least one uppercase letter")
+      .regex(/[a-z]/, "New password must contain at least one lowercase letter")
       .regex(/\d/, "New password must contain at least one number")
       .regex(
         /[!@#$%^&*(),.?":{}|<>_\-\\[\]/+=~`';]/,
@@ -1405,6 +1406,7 @@ onMounted(async () => {
               >
                 <li>At least 8 characters long</li>
                 <li>At least one uppercase (capital) letter</li>
+                <li>At least one lowercase (small) letter</li>
                 <li>At least one number</li>
                 <li>At least one special symbol</li>
               </ul>
