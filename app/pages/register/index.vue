@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, reactive, ref } from "vue";
+import { onUnmounted, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import z from "zod";
 import { useNotification } from "~/composables/use-notification";
@@ -23,6 +23,10 @@ const { error: showError, success: showSuccess } = useNotification();
 // ── Step management ───────────────────────────────────────────────────────────
 type Step = "register" | "verify";
 const step = ref<Step>("register");
+
+// Every step starts at the top of the page. On phones the keyboard has pushed
+// the page up while typing, and the logo would stay cut off.
+watch(step, () => window.scrollTo(0, 0), { flush: "post" });
 const submittedEmail = ref("");
 
 // ── Resend timer ──────────────────────────────────────────────────────────────
@@ -323,7 +327,7 @@ function goBackToRegister(): void {
       </div>
 
       <!-- Form Container -->
-      <div class="w-full max-w-md mx-auto my-auto relative z-10">
+      <div class="w-full max-w-md mx-auto lg:my-auto relative z-10">
         <!-- Logo -->
         <div class="mb-16 relative z-10">
           <NuxtLink

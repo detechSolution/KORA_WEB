@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, reactive, ref } from "vue";
+import { onUnmounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import z from "zod";
 import { useNotification } from "~/composables/use-notification";
@@ -23,6 +23,10 @@ const { error: showError, success: showSuccess } = useNotification();
 
 type Step = "login" | "verify" | "password-change";
 const step = ref<Step>("login");
+
+// Every step starts at the top of the page. On phones the keyboard has pushed
+// the page up while typing, and the logo would stay cut off.
+watch(step, () => window.scrollTo(0, 0), { flush: "post" });
 const submittedEmail = ref("");
 const passwordSetupToken = ref("");
 
@@ -339,7 +343,7 @@ function goBackToLogin(): void {
       <!-- Form Container -->
       <div class="w-full max-w-md mx-auto relative z-10">
         <!-- Logo -->
-        <div class="mb-26 relative z-10">
+        <div class="mb-16 lg:mb-26 relative z-10">
           <NuxtLink
             to="/"
             class="flex items-center gap-3"

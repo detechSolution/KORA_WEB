@@ -177,7 +177,7 @@ async function handleSignOut(): Promise<void> {
       </div>
 
       <!-- Main Container -->
-      <div class="w-full max-w-md mx-auto my-auto relative z-10">
+      <div class="w-full max-w-md mx-auto lg:my-auto relative z-10">
         <div class="flex items-center gap-2 mb-3">
           <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#B59A6D]/20 text-[#B59A6D]">
             <UIcon name="i-lucide-mail-check" class="w-4 h-4" />

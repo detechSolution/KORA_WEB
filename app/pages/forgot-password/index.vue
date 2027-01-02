@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, reactive, ref } from "vue";
+import { onUnmounted, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import z from "zod";
 import { useNotification } from "~/composables/use-notification";
@@ -23,6 +23,10 @@ const { error: showError, success: showSuccess } = useNotification();
 type Step = "email" | "otp" | "reset";
 
 const step = ref<Step>("email");
+
+// Every step starts at the top of the page. On phones the keyboard has pushed
+// the page up while typing, and the logo would stay cut off.
+watch(step, () => window.scrollTo(0, 0), { flush: "post" });
 const loading = ref(false);
 const submittedEmail = ref("");
 const submittedCode = ref("");
@@ -260,7 +264,7 @@ async function handleResetPassword(): Promise<void> {
       </div>
 
       <!-- Logo -->
-      <div class="relative z-10 mb-0">
+      <div class="relative z-10 mb-16 lg:mb-0">
         <NuxtLink to="/" class="flex items-center gap-3">
           <img
             :src="IMAGES.WHITE_LOGO"
@@ -272,7 +276,7 @@ async function handleResetPassword(): Promise<void> {
       </div>
 
       <!-- Form Container -->
-      <div class="flex-1 flex items-center relative z-10">
+      <div class="flex-1 flex items-start lg:items-center relative z-10">
         <div class="w-full max-w-md mx-auto">
           <!-- Step 1: Enter Email -->
           <template v-if="step === 'email'">
